@@ -1,10 +1,10 @@
 ---
 title: How to see all your subscriptions and bills in one calendar
-description: Track recurring bills and subscriptions on a calendar in Bento, see what they cost per month, and mark manual payments like rent as recurring.
+description: Find subscriptions you forgot about and see every recurring bill on one calendar in Bento, with a monthly total. Mark manual payments like rent as recurring too.
 published: 2026-12-11
 updated: 2026-12-11
 category: Guides
-related: build-a-budget-dashboard, questions-to-ask-ai-about-your-spending, connect-bank-account-plaid
+related: build-a-budget-dashboard, questions-to-ask-ai-about-your-spending, set-a-monthly-budget-by-category
 ---
 
 Subscriptions are easy to sign up for and easy to forget. A $12 streaming service, an $8 app, a $15 gym add-on: individually small, together often hundreds a month. Bento's **Recurring** widget puts every recurring charge on a calendar, with a monthly total at the top.
@@ -42,4 +42,4 @@ Once the calendar is filled in:
 
 ## Pair it with budgets
 
-Put the Recurring widget next to a **Categories → Budget** widget for streaming or software, so you can see your fixed costs and how much of your budget they use in one place. See [how to build a budget dashboard](/guides/build-a-budget-dashboard) for layout ideas.
+Put the Recurring widget next to a **Categories → Budget** widget for streaming or software, so you can see your fixed costs and how much of your budget they use in one place. See [how to build a budget dashboard](/guides/build-a-budget-dashboard) for layout ideas, and [how to set a monthly budget for each category](/guides/set-a-monthly-budget-by-category) to create the budget itself.

@@ -4,7 +4,7 @@ description: Bento 2.1 lets Benii draw charts and add widgets to your dashboard,
 published: 2026-11-29
 updated: 2026-12-11
 category: What's New
-related: questions-to-ask-ai-about-your-spending, track-the-cost-of-a-trip, budget-a-project-with-a-tag
+related: questions-to-ask-ai-about-your-spending, track-the-cost-of-a-trip, customize-spending-categories
 ---
 
 Bento 2.1 is out on the App Store. It brings a faster, smarter Benii, along with a few other things you'll love. Here's what's new.
@@ -43,7 +43,7 @@ Help shape Bento's future. **Wishlist**, in the **More** tab, lets you browse fe
 
 ## Hide the categories you never use
 
-No pets? No kids? Keep your category list tidy. In **Categories**, tap the eye beside a category to hide it, and bring it back any time you like.
+No pets? No kids? Keep your category list tidy. In **Categories**, tap the eye at the top and turn on **Hide unused categories**. Built-in categories you aren't using drop out of your pickers, budgets and Benii's lists, and come back as soon as you use them. To keep one visible anyway, choose **Always show**. More in [how to create, rename and hide categories](/guides/customize-spending-categories).
 
 <!-- fig:hide-categories -->
 

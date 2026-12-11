@@ -6,8 +6,8 @@
  */
 import type { ReactNode } from "react";
 import {
-  ArrowUpRight, Building2, CalendarRange, Check, ChevronRight, Eye, EyeOff, FileText, Landmark, Mic,
-  PenLine, Plane, Plus, Sparkles, Tag, ThumbsUp, Wallet,
+  AlertCircle, ArrowUpRight, Building2, CalendarRange, Check, ChevronDown, ChevronRight, Eye, FileText, Landmark, Mic,
+  MoreVertical, PenLine, Plane, Plus, Sparkles, Tag, ThumbsUp, Wallet,
 } from "lucide-react";
 
 const C = {
@@ -29,6 +29,8 @@ const C = {
   purple02: "#6C79DC",
   rose01: "#F0928A",
   yellow01: "#E7AE4E",
+  statusOrange: "#E5882B",
+  statusRed: "#F06B6B",
 };
 
 const tint = (hex: string, alpha: number) => `${hex}${Math.round(alpha * 255).toString(16).padStart(2, "0")}`;
@@ -376,15 +378,125 @@ const BeniiPrompts = () => {
 };
 
 const HideCategories = () => (
-  <Screen title="Categories">
-    <Card radius={20} className="space-y-3">
-      {([["🥬", "Groceries", true], ["🍽️", "Restaurants", true], ["🐾", "Pet Supplies", false], ["⛽", "Gas", true], ["👶", "Childcare", false]] as const).map(([e, n, on]) => (
-        <p key={n} className="flex items-center justify-between text-[15px]" style={{ color: on ? C.text : C.text3 }}>
-          <span className="flex items-center gap-2"><span aria-hidden>{e}</span>{n}</span>
-          {on ? <Eye size={18} style={{ color: C.text2s }} /> : <EyeOff size={18} style={{ color: C.text3 }} />}
-        </p>
-      ))}
+  <Screen>
+    <Card radius={24}>
+      <p className="flex items-center gap-2 text-[19px] font-semibold"><Eye size={18} style={{ color: C.text2s }} />Category visibility</p>
+      <p className="mt-2 text-[14px] leading-snug" style={{ color: C.text2s }}>
+        Hide unused categories from pickers, budgets, and Benii’s category lists. Find them under Unused categories here, or choose Always show to bring one back.
+      </p>
+      <p className="mt-4 flex items-center justify-between text-[15px] font-medium">Hide unused categories<Toggle on /></p>
     </Card>
+    <Card radius={20} className="mt-3 space-y-3">
+      {([["🥬", "Groceries"], ["🍽️", "Restaurant"], ["⛽", "Gas"]] as const).map(([e, n]) => (
+        <p key={n} className="flex items-center gap-2 text-[15px]"><span aria-hidden>{e}</span>{n}</p>
+      ))}
+      <p className="flex items-center justify-between border-t pt-3 text-[15px]" style={{ borderColor: C.card3, color: C.text2s }}>
+        Unused categories (2)<ChevronDown size={16} />
+      </p>
+    </Card>
+  </Screen>
+);
+
+const BUDGET_ROWS = [["🥬", "Groceries", "$650.00"], ["🍽️", "Restaurant", "$375.00"], ["☕", "Coffee Shops", null]] as const;
+
+const BudgetList = () => (
+  <Screen title="Budgets">
+    <div className="mb-3 flex rounded-full p-1 text-[14px] font-semibold" style={{ background: C.card3 }}>
+      <span className="flex-1 rounded-full py-1.5 text-center" style={{ background: C.card }}>Categories</span>
+      <span className="flex-1 py-1.5 text-center" style={{ color: C.text2s }}>Tags</span>
+    </div>
+    <div style={{ background: C.card, borderRadius: 24 }}>
+      <div className="px-5 pb-3 pt-4">
+        <p className="flex items-center gap-2 text-[15px]">
+          <span className="inline-block h-2 w-2 rounded-full" style={{ background: C.rose01 }} />
+          <span className="flex-1">Food &amp; Dining</span>
+          <ChevronDown size={16} style={{ color: C.text3 }} />
+        </p>
+        <div className="mt-3 flex items-center justify-center gap-5 rounded-[24px] py-3" style={{ background: C.card3 }}>
+          <span className="text-center">
+            <span className="block text-[17px] font-semibold">$1,025.00</span>
+            <span className="text-[12px]" style={{ color: C.text2 }}>Total Budgeted</span>
+          </span>
+          <span className="h-5 w-0.5 rounded-full" style={{ background: C.text3 }} />
+          <span className="text-center">
+            <span className="block text-[17px] font-semibold">2 of 3</span>
+            <span className="text-[12px]" style={{ color: C.text2 }}>budgets</span>
+          </span>
+        </div>
+      </div>
+      {BUDGET_ROWS.map(([e, n, amount]) => (
+        <div key={n} className="flex items-center gap-2 px-5 py-3 text-[15px]" style={{ borderTop: `1px solid ${C.card3}` }}>
+          <span aria-hidden>{e}</span>
+          <span className="flex-1">{n}</span>
+          {amount
+            ? <span className="font-semibold">{amount}</span>
+            : <span className="text-[13px]" style={{ color: C.text2 }}>Not set</span>}
+          <MoreVertical size={16} style={{ color: C.text2s }} />
+        </div>
+      ))}
+    </div>
+    <Card radius={24} className="mt-3">
+      <p className="text-center text-[16px] font-semibold">Add Budget</p>
+      <p className="mt-3 flex items-center justify-center gap-2 text-[18px] font-semibold"><span aria-hidden>☕</span>Coffee Shops</p>
+      <div className="mt-3 rounded-[18px] px-4 py-2.5" style={{ background: C.card3 }}>
+        <span className="text-[13px]" style={{ color: C.text2 }}>Monthly Budget Amount</span>
+        <p className="text-[17px] font-semibold">$ 80.00</p>
+      </div>
+      <PrimaryButton>Add</PrimaryButton>
+    </Card>
+  </Screen>
+);
+
+const BudgetWidget = ({ emoji, name, color, spent, limit, status }: {
+  emoji: string; name: string; color: string; spent: number; limit: number; status?: string;
+}) => (
+  <Card>
+    <p className="flex items-center gap-2 text-[15px] font-semibold">
+      <span aria-hidden>{emoji}</span>{name}
+      {status && <AlertCircle size={16} color="#fff" fill={status} aria-hidden />}
+    </p>
+    <div className="mt-3">
+      <Ring value={Math.min(spent / limit, 1)} color={color} label={`$${spent}`} sub={`of $${limit}`} />
+    </div>
+  </Card>
+);
+
+const BudgetStatus = () => (
+  <Screen>
+    <div className="space-y-3">
+      <BudgetWidget emoji="🥬" name="Groceries" color={C.green02} spent={402} limit={650} />
+      <BudgetWidget emoji="🍽️" name="Restaurant" color={C.rose01} spent={318} limit={375} status={C.statusOrange} />
+      <BudgetWidget emoji="☕" name="Coffee Shops" color={C.orange02} spent={92} limit={80} status={C.statusRed} />
+    </div>
+  </Screen>
+);
+
+const CreateCategory = () => (
+  <Screen title="Create Category">
+    <div className="flex flex-col items-center">
+      <span className="flex h-20 w-20 items-center justify-center rounded-full text-[36px]" style={{ background: C.card }} aria-hidden>🧗</span>
+      <p className="mt-2 text-[20px] font-semibold">Climbing gym</p>
+    </div>
+    <Card radius={20} className="mt-4 space-y-3 text-[15px]">
+      <div>
+        <span className="text-[13px]" style={{ color: C.text2 }}>Type</span>
+        <div className="mt-1 flex rounded-full p-1 text-[14px] font-semibold" style={{ background: C.card3 }}>
+          {["Expenses", "Income", "Transfers"].map((t) => (
+            <span key={t} className="flex-1 rounded-full py-1.5 text-center"
+              style={t === "Expenses" ? { background: C.card } : { color: C.text2s }}>{t}</span>
+          ))}
+        </div>
+      </div>
+      <div className="border-t pt-2" style={{ borderColor: C.card3 }}>
+        <span className="text-[13px]" style={{ color: C.text2 }}>Name</span>
+        <p className="font-medium">Climbing gym</p>
+      </div>
+      <div className="border-t pt-2" style={{ borderColor: C.card3 }}>
+        <span className="text-[13px]" style={{ color: C.text2 }}>Group</span>
+        <p className="flex items-center justify-between font-medium">Health &amp; Fitness<ChevronRight size={16} style={{ color: C.text3 }} /></p>
+      </div>
+    </Card>
+    <PrimaryButton>Create</PrimaryButton>
   </Screen>
 );
 
@@ -449,7 +561,10 @@ export const FIGURES: Record<string, Figure> = {
   "merchant-rule": { render: MerchantRule, caption: "One merchant rule renames messy bank text everywhere it appears." },
   "benii-chart": { render: BeniiChart, caption: "Since Bento 2.1, Benii can answer with a chart and add it to your dashboard." },
   "benii-prompts": { render: BeniiPrompts, caption: "Some of the suggested questions in Benii's Explore screen." },
-  "hide-categories": { render: HideCategories, caption: "Tap the eye beside a category to hide it. Tap again to bring it back." },
+  "hide-categories": { render: HideCategories, caption: "The eye at the top of Categories opens Category visibility. Unused categories move to their own section." },
+  "budget-list": { render: BudgetList, caption: "More → Budgets lists every category. Tap ••• → Add Budget to set a monthly amount." },
+  "budget-status": { render: BudgetStatus, caption: "Budget widgets show progress as a ring. Orange means you are on pace to overspend; red means over." },
+  "create-category": { render: CreateCategory, caption: "Tap + in More → Categories to create your own category, in any group." },
   wishlist: { render: Wishlist, caption: "Wishlist, in the More tab, lets you suggest and vote on features." },
   "dashboard-types": { render: DashboardTypes, caption: "Everyday dashboards follow a week, month or year. Event dashboards have custom dates." },
   "widget-families": { render: WidgetFamilies, caption: "Every widget starts by choosing what to track." },
