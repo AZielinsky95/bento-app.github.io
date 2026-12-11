@@ -1,7 +1,18 @@
 export const SITE_URL = "https://www.bentoapp.io";
 
+/** Clean App Store URL, used in structured data. */
 export const APP_STORE_URL =
   "https://apps.apple.com/app/bento-budget-money-tracker/id6754046684";
+
+/** App Store Connect provider token for AZIO Labs; shared by all campaign links. */
+const APP_STORE_PROVIDER_TOKEN = "118113602";
+
+/**
+ * App Store link that App Store Connect counts under Analytics > Campaigns.
+ * Use one campaign name per placement, e.g. "web-home" or "guide-<slug>" (max 40 chars).
+ */
+export const appStoreCampaignUrl = (campaign: string) =>
+  `https://apps.apple.com/app/apple-store/id6754046684?pt=${APP_STORE_PROVIDER_TOKEN}&ct=${encodeURIComponent(campaign)}&mt=8`;
 
 export type PageMeta = {
   /** Route path, as React Router matches it. */

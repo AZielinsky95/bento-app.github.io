@@ -1,4 +1,4 @@
-import { APP_STORE_URL } from "@/seo";
+import { appStoreCampaignUrl } from "@/seo";
 
 const Hero = () => {
   return (
@@ -26,7 +26,7 @@ const Hero = () => {
         {/* App Store Button */}
         <div className="flex justify-center mb-0 md:mb-2">
           <a
-            href={APP_STORE_URL}
+            href={appStoreCampaignUrl("web-home")}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-block transition-transform duration-200 hover:scale-105"
