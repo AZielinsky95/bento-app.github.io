@@ -1,3 +1,5 @@
+import { APP_STORE_URL } from "@/seo";
+
 const Hero = () => {
   return (
     <section className="min-h-screen bg-white flex flex-col items-center pt-12 md:pt-[140px] pb-8 px-4 md:px-6 overflow-hidden">
@@ -24,7 +26,7 @@ const Hero = () => {
         {/* App Store Button */}
         <div className="flex justify-center mb-0 md:mb-2">
           <a
-            href="https://apps.apple.com/ca/app/bento-budget-money-tracker/id6754046684"
+            href={APP_STORE_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-block transition-transform duration-200 hover:scale-105"
