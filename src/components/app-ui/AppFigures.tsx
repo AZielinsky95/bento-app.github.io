@@ -1,542 +1,787 @@
 /**
  * Illustrations of real Bento screens, drawn in HTML so they stay sharp, load fast and their text is indexable.
- * Colors, radii and copy come from the iOS app (Assets.xcassets theme/category colors, Urbanist,
- * 24pt widget cards on the #EDECEE app background). Labels are the exact strings users see in the app.
+ * Every figure is built from its SwiftUI source: the same strings, layout, light-mode colour tokens
+ * (Assets.xcassets) and icons. Icons are the app's own SF Symbols and asset PDFs, exported to
+ * /public/images/app/ui/*.png and tinted with a CSS mask, never substitutes.
  * Use one in a guide with a line containing only <!-- fig:<name> -->.
  */
-import type { ReactNode } from "react";
-import {
-  AlertCircle, ArrowUpRight, Building2, CalendarRange, Check, ChevronDown, ChevronRight, Eye, FileText, Landmark, Mic,
-  MoreVertical, PenLine, Plane, Plus, Sparkles, Tag, ThumbsUp, Wallet,
-} from "lucide-react";
+import type { CSSProperties, ReactNode } from "react";
 
+/** Light-mode colour tokens from the iOS asset catalog. */
 const C = {
-  bg: "#EDECEE",
-  card: "#FAFAFA",
-  card3: "#F2F2F3",
+  theme: "#EDECEE",
+  surface2: "#FAFAFA",
+  surface3: "#F2F2F3",
   text: "#262626",
   text2: "#9B9B9B",
   text2s: "#67686D",
   text3: "#BDBDBD",
+  inverted: "#FCFCFC",
+  iconSecondary: "rgba(163,163,163,0.10)",
+  closeFill: "rgba(155,155,155,0.10)",
+  separator: "rgba(0,0,0,0.10)",
   brand: "#5C68D1",
-  brand10: "#ECEDF8",
-  brand25: "#D6D9F3",
-  teal: "#69B5B1",
-  green: "#22C55E",
-  blue02: "#4C89DD",
-  orange02: "#DB7F58",
-  green02: "#72BC7E",
-  purple02: "#6C79DC",
-  rose01: "#F0928A",
-  yellow01: "#E7AE4E",
+  statusGreen: "#22C55E",
   statusOrange: "#E5882B",
   statusRed: "#F06B6B",
+  iosGreen: "#34C759",
+  teal: "#69B5B1",
+  teal02: "#5AA79F",
+  blue02: "#4C89DD",
+  blue03: "#5375C6",
+  green02: "#72BC7E",
+  orange02: "#DB7F58",
+  purple02: "#6C79DC",
+  rose01: "#F0928A",
+  fuchsia02: "#BC80C1",
 };
 
-const tint = (hex: string, alpha: number) => `${hex}${Math.round(alpha * 255).toString(16).padStart(2, "0")}`;
+const alpha = (hex: string, a: number) => `${hex}${Math.round(a * 255).toString(16).padStart(2, "0")}`;
 
-/** App-background panel that holds one illustrated screen or component. */
-const Screen = ({ children, title, className = "" }: { children: ReactNode; title?: string; className?: string }) => (
-  <div
-    className={`mx-auto w-full max-w-[400px] rounded-[32px] p-5 text-left ${className}`}
-    style={{ background: C.bg, color: C.text, fontFamily: "Urbanist, sans-serif" }}
-  >
-    {title && <p className="mb-4 text-center text-[17px] font-semibold">{title}</p>}
+/* ------------------------------------------------------------ primitives */
+
+const SVG_ICONS = new Set(["bento-tag-fill", "benii.fill", "radialProgress"]);
+
+/** One of the app's icons (SF Symbol or asset), tinted like `.renderingMode(.template)`. */
+const Ic = ({ n, c, s, style }: { n: string; c: string; s: number; style?: CSSProperties }) => {
+  const url = SVG_ICONS.has(n) ? `/images/app/${n}.svg` : `/images/app/ui/${n}.png`;
+  return (
+    <span aria-hidden className="inline-block shrink-0" style={{
+      width: s, height: s, background: c,
+      WebkitMask: `url("${url}") center / contain no-repeat`, mask: `url("${url}") center / contain no-repeat`, ...style,
+    }} />
+  );
+};
+
+/** A full-colour asset such as the piggy illustration. */
+const Art = ({ n, w, h }: { n: string; w: number; h: number }) => (
+  <img src={`/images/app/ui/${n}.png`} alt="" width={w} height={h} loading="lazy" decoding="async" className="inline-block" style={{ width: w, height: h, objectFit: "contain" }} />
+);
+
+const Disc = ({ size, bg, children }: { size: number; bg: string; children: ReactNode }) => (
+  <span className="inline-flex shrink-0 items-center justify-center rounded-full" style={{ width: size, height: size, background: bg }}>{children}</span>
+);
+
+const Screen = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
+  <div className={`mx-auto w-full max-w-[400px] rounded-[32px] p-5 text-left ${className}`}
+    style={{ background: C.theme, color: C.text, fontFamily: "Urbanist, sans-serif" }}>
     {children}
   </div>
 );
 
-const Card = ({ children, radius = 24, className = "" }: { children: ReactNode; radius?: number; className?: string }) => (
-  <div className={`p-4 ${className}`} style={{ background: C.card, borderRadius: radius }}>
+/** `BentoHeader` inline title with the 38pt close (or back) button. */
+const InlineHeader = ({ title, close = true, back = false }: { title: string; close?: boolean; back?: boolean }) => (
+  <div className="relative mb-5 flex h-[38px] items-center justify-center">
+    {back && <span className="absolute left-0"><Disc size={38} bg={C.closeFill}><Ic n="chevron.left" c={C.text2} s={15} /></Disc></span>}
+    <p className="text-[20px] font-semibold">{title}</p>
+    {close && <span className="absolute right-0"><Disc size={38} bg={C.closeFill}><Ic n="xmark" c={C.text2} s={13} /></Disc></span>}
+  </div>
+);
+
+const LargeTitle = ({ children }: { children: ReactNode }) => <p className="mb-4 text-[34px] font-bold leading-tight">{children}</p>;
+
+/** `DraggableSegmentedControl`: a dark pill marks the selected segment. */
+const Segmented = ({ items, selected, track = C.surface2 }: { items: string[]; selected: string; track?: string }) => (
+  <div className="flex h-[44px] rounded-full p-1" style={{ background: track }}>
+    {items.map((t) => (
+      <span key={t} className="flex flex-1 items-center justify-center rounded-full text-[12px] font-semibold"
+        style={t === selected ? { background: C.text, color: C.inverted } : { color: C.text }}>{t}</span>
+    ))}
+  </div>
+);
+
+const FieldContainer = ({ children }: { children: ReactNode }) => (
+  <div className="space-y-4 rounded-[20px] p-4" style={{ background: C.surface2 }}>{children}</div>
+);
+
+const FieldBox = ({ header, children }: { header: string; children: ReactNode }) => (
+  <div>
+    <p className="mb-2 text-[13px] font-semibold" style={{ color: C.text2 }}>{header}</p>
     {children}
   </div>
 );
 
-const OptionRow = ({ icon, color, title, detail, badge }: { icon: ReactNode; color: string; title: string; detail?: string; badge?: string }) => (
-  <div className="flex items-center gap-3 px-4 py-3" style={{ background: C.card, borderRadius: 22 }}>
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style={{ background: tint(color, 0.15), color }}>
-      {icon}
-    </span>
-    <span className="flex-1">
-      <span className="flex items-center gap-2 text-[16px] font-medium">
-        {title}
-        {badge && (
-          <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ background: tint(C.blue02, 0.15), color: C.blue02 }}>
-            {badge}
-          </span>
-        )}
-      </span>
-      {detail && <span className="block text-[13px] font-medium" style={{ color: C.text2s }}>{detail}</span>}
-    </span>
-    <ChevronRight size={16} style={{ color: C.text3 }} />
-  </div>
-);
-
-const WidgetHeader = ({ title, color }: { title: string; color: string }) => (
-  <p className="flex items-center gap-2 text-[15px] font-semibold">
-    <span className="inline-block h-2 w-2 rounded-full" style={{ background: color }} />
-    {title}
+const TextField = ({ value, placeholder, prefix }: { value?: string; placeholder?: string; prefix?: string }) => (
+  <p className="flex items-center gap-1 rounded-[12px] px-3 py-3 text-[17px]" style={{ background: C.surface3 }}>
+    {prefix && <span style={{ color: C.text2 }}>{prefix}</span>}
+    {value ? <span>{value}</span> : <span style={{ color: C.text3 }}>{placeholder}</span>}
   </p>
-);
-
-/** Bento's own icon assets, colored with a CSS mask so they take any tint. */
-const AppIcon = ({ name, color, size }: { name: string; color: string; size: number }) => (
-  <span aria-hidden className="inline-block shrink-0" style={{
-    width: size, height: size, background: color,
-    WebkitMask: `url(/images/app/${name}.svg) center / contain no-repeat`,
-    mask: `url(/images/app/${name}.svg) center / contain no-repeat`,
-  }} />
-);
-
-const TagChip = ({ name, color }: { name: string; color: string }) => (
-  <span className="inline-flex items-center gap-1 text-[12px] font-medium" style={{ color: C.text2s }}>
-    <AppIcon name="bento-tag-fill" color={color} size={12} />
-    {name}
-  </span>
-);
-
-const CategoryChip = ({ emoji, name, color }: { emoji: string; name: string; color: string }) => (
-  <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium" style={{ background: tint(color, 0.18), color }}>
-    <span aria-hidden>{emoji}</span>
-    {name}
-  </span>
-);
-
-const TxRow = ({ name, amount, chip, tag }: { name: string; amount: string; chip?: ReactNode; tag?: ReactNode }) => (
-  <div className="flex items-center justify-between rounded-[18px] px-4 py-3" style={{ background: C.card }}>
-    <span>
-      <span className="block text-[15px] font-medium">{name}</span>
-      <span className="mt-1 flex flex-wrap items-center gap-2">{chip}{tag}</span>
-    </span>
-    <span className="text-[15px] font-semibold">{amount}</span>
-  </div>
-);
-
-const UserBubble = ({ children }: { children: ReactNode }) => (
-  <div className="flex justify-end">
-    <p className="max-w-[85%] rounded-[20px] px-4 py-3 text-[15px] leading-snug" style={{ background: C.brand25 }}>{children}</p>
-  </div>
-);
-
-const BeniiLine = ({ children }: { children: ReactNode }) => (
-  <p className="flex items-start gap-2 text-[15px] leading-snug">
-    <span className="mt-0.5"><AppIcon name="benii.fill" color={C.brand} size={18} /></span>
-    <span>{children}</span>
-  </p>
-);
-
-const Ring = ({ value, color, label, sub }: { value: number; color: string; label: string; sub: string }) => {
-  const r = 34;
-  const len = 2 * Math.PI * r;
-  return (
-    <div className="flex items-center gap-4">
-      <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden>
-        <circle cx="42" cy="42" r={r} fill="none" stroke={tint(color, 0.2)} strokeWidth="9" />
-        <circle cx="42" cy="42" r={r} fill="none" stroke={color} strokeWidth="9" strokeLinecap="round"
-          strokeDasharray={`${len * value} ${len}`} transform="rotate(-90 42 42)" />
-      </svg>
-      <div>
-        <p className="text-[22px] font-bold">{label}</p>
-        <p className="text-[13px]" style={{ color: C.text2 }}>{sub}</p>
-      </div>
-    </div>
-  );
-};
-
-const Bars = ({ data, color, prefix = "$" }: { data: [string, number][]; color: string; prefix?: string }) => {
-  const max = Math.max(...data.map(([, v]) => v));
-  return (
-    <div className="flex h-36 items-end gap-2">
-      {data.map(([label, v]) => (
-        <div key={label} className="flex flex-1 flex-col items-center gap-1">
-          <span className="text-[10px] font-medium" style={{ color: C.text2s }}>{prefix}{v}</span>
-          <div className="w-full rounded-t-md" style={{ height: `${(v / max) * 100}px`, background: color }} />
-          <span className="text-[11px]" style={{ color: C.text2 }}>{label}</span>
-        </div>
-      ))}
-    </div>
-  );
-};
-
-const Toggle = ({ on }: { on: boolean }) => (
-  <span className="relative inline-block h-[26px] w-[44px] rounded-full" style={{ background: on ? C.green : C.text3 }}>
-    <span className="absolute top-[2px] h-[22px] w-[22px] rounded-full bg-white shadow" style={{ left: on ? 20 : 2 }} />
-  </span>
 );
 
 const PrimaryButton = ({ children }: { children: ReactNode }) => (
-  <p className="mt-4 rounded-full py-3 text-center text-[16px] font-semibold text-white" style={{ background: C.text }}>{children}</p>
+  <p className="mt-5 flex h-[52px] items-center justify-center rounded-full text-[17px] font-semibold" style={{ background: C.text, color: C.inverted }}>{children}</p>
 );
 
-/* ------------------------------------------------------------------ figures */
+const Toggle = ({ on = true, tint = C.iosGreen }: { on?: boolean; tint?: string }) => (
+  <span className="relative inline-block h-[31px] w-[51px] shrink-0 rounded-full" style={{ background: on ? tint : "#E5E5EA" }}>
+    <span className="absolute top-[2px] h-[27px] w-[27px] rounded-full bg-white shadow" style={{ left: on ? 22 : 2 }} />
+  </span>
+);
+
+const RecommendedPill = () => (
+  <span className="rounded-full px-2 py-0.5 text-[12px] font-semibold" style={{ background: alpha(C.statusGreen, 0.2), color: C.statusGreen }}>Recommended</span>
+);
+
+const Dot = ({ color, size = 8 }: { color: string; size?: number }) => (
+  <span className="inline-block shrink-0 rounded-full" style={{ width: size, height: size, background: color }} />
+);
+
+const CategoryPill = ({ emoji, name, color }: { emoji: string; name: string; color: string }) => (
+  <span className="inline-flex items-center gap-1 rounded-[22px] px-2 py-0.5 text-[13px] font-semibold" style={{ background: alpha(color, 0.25), color }}>
+    <span aria-hidden>{emoji}</span>{name}
+  </span>
+);
+
+/** `RadialProgressView`: round-capped arc on a 30% track. */
+const Ring = ({ value, color, size, line, children }: { value: number; color: string; size: number; line: number; children?: ReactNode }) => {
+  const r = (size - line) / 2;
+  const len = 2 * Math.PI * r;
+  return (
+    <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden className="absolute inset-0">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={alpha(color, 0.3)} strokeWidth={line} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={line} strokeLinecap="round"
+          strokeDasharray={`${len * Math.min(value, 1)} ${len}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+      </svg>
+      {children}
+    </span>
+  );
+};
+
+const WidgetCard = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
+  <div className={`rounded-[24px] p-4 ${className}`} style={{ background: C.surface2 }}>{children}</div>
+);
+
+const WidgetTitle = ({ title, color }: { title: string; color: string }) => (
+  <p className="flex items-center gap-2 text-[16px] font-semibold"><Dot color={color} />{title}</p>
+);
+
+/** Benii user message: brand at 18%, squared top-trailing corner. */
+const UserBubble = ({ children }: { children: ReactNode }) => (
+  <div className="flex justify-end">
+    <p className="max-w-[85%] px-5 py-4 text-[17px] font-medium leading-snug"
+      style={{ background: alpha(C.brand, 0.18), borderRadius: "26px 10px 26px 26px" }}>{children}</p>
+  </div>
+);
+
+/* ------------------------------------------------------------ onboarding & accounts */
+
+const BENEFITS: [string, ReactNode][] = [
+  ["heart.fill", <>Bento was designed to make tracking your finances feel <b>effortless</b>.</>],
+  ["lock.fill", <>Bento uses <b>read-only</b> access. We <b>cannot</b> move or make changes to your accounts.</>],
+  ["person.crop.circle.badge.checkmark.fill", <>You can <b>instantly</b> and <b>permanently</b> delete all your data at any time from settings.</>],
+];
 
 const TrackingChoice = () => (
   <Screen>
-    <p className="text-[24px] font-bold leading-tight">How would you like to track your money?</p>
-    <p className="mt-1 text-[15px]" style={{ color: C.text2s }}>Choose how you'd like to get started</p>
-    <div className="mt-5 space-y-3">
-      <OptionRow icon={<Landmark size={18} />} color={C.blue02} title="Connect with Plaid" badge="Recommended" />
-      <OptionRow icon={<PenLine size={18} />} color={C.text2s} title="Track manually" />
-      <OptionRow icon={<Sparkles size={18} />} color={C.brand} title="Explore with sample data first" />
+    <div className="flex justify-between">
+      <Disc size={38} bg={C.closeFill}><Ic n="chevron.left" c={C.text2} s={15} /></Disc>
+      <Disc size={38} bg={C.closeFill}><Ic n="questionmark" c={C.text2} s={15} /></Disc>
     </div>
+    <div className="mt-2 flex justify-center"><Art n="piggy" w={104} h={104} /></div>
+    <p className="mt-3 text-center text-[32px] font-bold leading-tight">How would you like to <span style={{ color: C.brand }}>track your money?</span></p>
+    <div className="mt-4 flex items-center justify-center gap-3">
+      <Ic n="cardsicon" c={C.text} s={32} />
+      <Ic n="arrow.right" c={C.text2s} s={14} />
+      <Art n="bentoicon" w={32} h={32} />
+    </div>
+    <p className="mt-3 text-center text-[16px] font-medium">Choose how you'd like to get started</p>
+    <div className="mt-4 rounded-[20px] px-4" style={{ background: C.surface2 }}>
+      {BENEFITS.map(([icon, text], i) => (
+        <div key={icon} className="flex items-center gap-3 py-3" style={i ? { borderTop: `1px solid ${C.separator}` } : undefined}>
+          <Disc size={36} bg={alpha(C.brand, 0.12)}><Ic n={icon} c={C.brand} s={17} /></Disc>
+          <p className="text-[15px] leading-snug" style={{ color: C.text2s }}>{text}</p>
+        </div>
+      ))}
+    </div>
+    <p className="mt-5 flex h-[56px] items-center justify-center gap-2 rounded-full text-[17px] font-semibold" style={{ background: C.text, color: C.inverted }}>
+      <Ic n="plaidlogo" c={C.inverted} s={24} />Connect with Plaid<RecommendedPill />
+    </p>
+    <p className="mt-3 flex h-[56px] items-center justify-center rounded-full text-[17px] font-semibold" style={{ background: C.surface2 }}>Track manually</p>
+    <p className="mt-4 text-center text-[15px] font-medium" style={{ color: C.text2s }}>Explore with sample data first</p>
   </Screen>
 );
 
+const ChoiceRow = ({ icon, title, detail, pill }: { icon: ReactNode; title: string; detail: string; pill?: boolean }) => (
+  <div className="flex items-center gap-3 rounded-[20px] p-4" style={{ background: C.surface2 }}>
+    {icon}
+    <span className="flex-1">
+      <span className="flex items-center gap-2 text-[17px] font-semibold">{title}{pill && <RecommendedPill />}</span>
+      <span className="block text-[12px]" style={{ color: C.text2 }}>{detail}</span>
+    </span>
+    <Ic n="chevron.right" c={C.text2} s={14} />
+  </div>
+);
+
 const AddAccountChoice = () => (
-  <Screen title="Add Account">
+  <Screen>
+    <InlineHeader title="Add Account" />
     <div className="space-y-3">
-      <OptionRow icon={<Landmark size={18} />} color={C.blue02} title="Connect with Plaid" detail="Automatically syncs your bank" badge="Recommended" />
-      <OptionRow icon={<Wallet size={18} />} color={C.text2s} title="Manual Tracking" detail="Cash, or accounts you update yourself" />
+      <ChoiceRow pill title="Connect with Plaid" detail="Automatically syncs your bank"
+        icon={<Disc size={44} bg={C.surface3}><Ic n="plaidlogo" c={C.text} s={22} /></Disc>} />
+      <ChoiceRow title="Manual Tracking" detail="Cash, or accounts you update yourself"
+        icon={<Disc size={44} bg={alpha(C.blue02, 0.15)}><Ic n="bento-bank" c={C.blue02} s={22} /></Disc>} />
     </div>
   </Screen>
 );
 
 const ManualAccountForm = () => (
-  <Screen title="Add Account">
-    <Card radius={20} className="space-y-3 text-[15px]">
-      <div className="flex gap-2">
-        {["Cash", "Debit", "Credit"].map((k) => (
-          <span key={k} className="flex-1 rounded-full py-1.5 text-center text-[14px] font-medium"
-            style={k === "Debit" ? { background: C.text, color: "#fff" } : { background: C.card3, color: C.text2s }}>{k}</span>
-        ))}
+  <Screen>
+    <InlineHeader title="Add Account" />
+    <FieldContainer>
+      <div className="flex items-center justify-between">
+        <span className="flex items-center gap-2 text-[17px] font-semibold">
+          <Ic n="dollarsign.circle" c={C.green02} s={22} />Cash<Ic n="chevron.down" c={C.text2} s={12} />
+        </span>
+        <span className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[16px] font-medium" style={{ background: C.surface3 }}>
+          <span aria-hidden>🇺🇸</span>USD<Ic n="chevron.down" c={C.text2} s={11} />
+        </span>
       </div>
-      <div className="border-b pb-2" style={{ borderColor: C.card3 }}><span style={{ color: C.text2 }}>Name</span><p className="font-medium">Everyday spending</p></div>
-      <div className="border-b pb-2" style={{ borderColor: C.card3 }}><span style={{ color: C.text2 }}>Current balance (optional)</span><p className="font-medium">$1,240.00</p></div>
-      <div><span style={{ color: C.text2 }}>Institution</span><p className="font-medium">My credit union</p></div>
-    </Card>
+      <FieldBox header="Name"><TextField value="Wallet cash" /></FieldBox>
+      <FieldBox header="Current balance (optional)"><TextField prefix="$" value="120.00" /></FieldBox>
+    </FieldContainer>
     <PrimaryButton>Create</PrimaryButton>
   </Screen>
 );
 
+/* ------------------------------------------------------------ adding transactions */
+
+/** `VoiceWaveformIcon`: five capsule bars. */
+const WaveformIcon = ({ color }: { color: string }) => (
+  <span className="flex items-center gap-[2px]" aria-hidden>
+    {[8, 20, 26, 16, 10].map((h, i) => <span key={i} className="w-[3px] rounded-full" style={{ height: h * 0.8, background: color }} />)}
+  </span>
+);
+
+const OptionRow = ({ icon, title, detail }: { icon: ReactNode; title: string; detail?: string }) => (
+  <div className="flex items-center gap-3 rounded-[22px] px-4 py-3" style={{ background: C.surface2 }}>
+    {icon}
+    <span>
+      <span className="block text-[17px] font-medium">{title}</span>
+      {detail && <span className="block text-[13px] font-medium" style={{ color: C.text2s }}>{detail}</span>}
+    </span>
+  </div>
+);
+
 const AddTransactionsSheet = () => (
-  <Screen title="Add Transactions">
+  <Screen>
+    <InlineHeader title="Add Transactions" />
     <div className="space-y-3">
-      <OptionRow icon={<Mic size={18} />} color={C.teal} title="Voice" detail="Speak to log your transactions" />
-      <OptionRow icon={<FileText size={18} />} color={C.brand} title="Import from file" detail="PDF or CSV statement" />
-      <OptionRow icon={<Plus size={18} />} color={C.text2s} title="Add manually" />
+      <OptionRow title="Voice" detail="Speak to log your transactions"
+        icon={<Disc size={44} bg={alpha(C.teal, 0.15)}><WaveformIcon color={C.teal} /></Disc>} />
+      <OptionRow title="Import from file" icon={<Disc size={44} bg={alpha(C.brand, 0.15)}><Ic n="paperclip" c={C.brand} s={20} /></Disc>} />
+      <OptionRow title="Add manually" icon={<Disc size={44} bg={alpha(C.text2s, 0.15)}><Ic n="plus" c={C.text2s} s={18} /></Disc>} />
     </div>
   </Screen>
 );
 
-const VoiceLog = () => {
-  const words: [string, "date" | "amount" | "merchant" | null][] = [
-    ["Yesterday", "date"], ["I", null], ["spent", null], ["6.50", "amount"], ["at", null], ["Starbucks", "merchant"],
-    ["and", null], ["48.20", "amount"], ["at", null], ["Whole Foods", "merchant"],
-  ];
-  const style = { date: C.purple02, amount: C.green02, merchant: C.brand } as const;
+const VoiceChip = ({ icon, text, color = C.text2s, fill = C.iconSecondary }: { icon: string; text: string; color?: string; fill?: string }) => (
+  <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5" style={{ background: fill, color }}>
+    <Ic n={icon} c={color} s={16} />{text}
+  </span>
+);
+
+const WAVE = [6, 10, 18, 26, 14, 30, 22, 12, 8, 16, 28, 34, 20, 10, 6, 12, 24, 30, 18, 8, 14, 22, 28, 16, 10, 6, 12, 20, 26, 14, 8, 10, 6, 4];
+
+const VoiceLog = () => (
+  <Screen>
+    <div className="flex items-center justify-between">
+      <Disc size={38} bg={C.closeFill}><Ic n="xmark" c={C.text2} s={13} /></Disc>
+      <Disc size={44} bg={C.iconSecondary}><span className="text-[22px]" aria-hidden>🇺🇸</span></Disc>
+    </div>
+    <p className="mt-5 flex items-center gap-2 text-[12px] font-semibold" style={{ color: C.text2, letterSpacing: 1.2 }}><Dot color={C.teal} />LISTENING</p>
+    <p className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[23px] font-semibold leading-snug">
+      <VoiceChip icon="bento-calendar" text="Dec 10" /> I spent <VoiceChip icon="dollarsign" text="6.50" /> at
+      <VoiceChip icon="bento-merchant-fill" text="Starbucks" color={C.teal} fill={alpha(C.teal, 0.15)} /> and
+      <VoiceChip icon="dollarsign" text="48.20" /> at
+      <VoiceChip icon="bento-merchant-fill" text="Whole Foods" color={C.teal} fill={alpha(C.teal, 0.15)} />
+      <span style={{ color: C.teal }}>|</span>
+    </p>
+    <div className="mx-auto mt-8 flex h-9 max-w-[216px] items-center justify-between" aria-hidden>
+      {WAVE.map((h, i) => <span key={i} className="w-[3px] rounded-full" style={{ height: h, background: C.teal }} />)}
+    </div>
+    <div className="mt-6 flex items-center justify-center gap-7">
+      <Disc size={52} bg={C.iconSecondary}><Ic n="keyboard" c={C.text2} s={22} /></Disc>
+      <Disc size={96} bg={alpha(C.teal, 0.25)}><Disc size={80} bg={C.teal}><Ic n="pause.fill" c="#FFFFFF" s={28} /></Disc></Disc>
+      <Disc size={52} bg={C.iconSecondary}><Ic n="arrow.counterclockwise" c={C.text2} s={20} /></Disc>
+    </div>
+    <PrimaryButton>Review 2 transactions</PrimaryButton>
+  </Screen>
+);
+
+/** `ImportStageIndicator`: tinted disc, with a ring of 14 dots while working. */
+const StageIndicator = ({ icon, tint, size, dots }: { icon: string; tint: string; size: number; dots: boolean }) => {
+  const box = dots ? size * 1.9 : size;
   return (
-    <Screen>
-      <p className="text-center text-[12px] font-semibold tracking-widest" style={{ color: C.teal }}>LISTENING</p>
-      <p className="mt-4 flex flex-wrap justify-center gap-x-1.5 gap-y-2 text-[20px] font-semibold leading-snug">
-        {words.map(([w, kind], i) => kind
-          ? <span key={i} className="rounded-lg px-1.5" style={{ background: tint(style[kind], 0.15), color: style[kind] }}>{w}</span>
-          : <span key={i}>{w}</span>)}
-      </p>
-      <div className="mt-5 space-y-2">
-        <TxRow name="Starbucks" amount="$6.50" chip={<CategoryChip emoji="☕" name="Coffee" color={C.orange02} />} />
-        <TxRow name="Whole Foods" amount="$48.20" chip={<CategoryChip emoji="🥬" name="Groceries" color={C.green02} />} />
-      </div>
-      <div className="mt-5 flex items-center justify-center">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full text-white" style={{ background: C.teal }}><Mic size={28} /></span>
-      </div>
-      <PrimaryButton>Review 2 transactions</PrimaryButton>
-    </Screen>
+    <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: box, height: box }}>
+      {dots && Array.from({ length: 14 }, (_, i) => {
+        const a = (i / 14) * 2 * Math.PI;
+        const r = box / 2 - 3;
+        return <span key={i} className="absolute h-[6px] w-[6px] rounded-full"
+          style={{ background: tint, opacity: i < 5 ? 0.9 : 0.25, left: box / 2 + r * Math.sin(a) - 3, top: box / 2 - r * Math.cos(a) - 3 }} />;
+      })}
+      <Disc size={size} bg={alpha(tint, dots ? 0.15 : 0.12)}><Ic n={icon} c={tint} s={size * 0.42} /></Disc>
+    </span>
   );
 };
 
 const ImportStages = () => (
   <Screen>
-    <Card radius={22} className="flex items-center gap-3">
-      <span className="flex h-9 w-9 items-center justify-center rounded-full" style={{ background: tint(C.brand, 0.15), color: C.brand }}><FileText size={18} /></span>
+    <div className="flex flex-col items-center gap-4 rounded-[24px] px-4 py-6" style={{ background: C.surface2 }}>
+      <StageIndicator icon="organize" tint={C.teal02} size={64} dots />
+      <p className="text-[17px] font-semibold" style={{ color: C.teal02 }}>Organizing</p>
+      <p className="rounded-full px-3 py-1.5 text-[15px] font-semibold" style={{ background: alpha(C.teal02, 0.12), color: C.teal02 }}>About 40 seconds left</p>
+    </div>
+    <div className="mt-4 flex items-center gap-3 rounded-[22px] p-3 shadow-md" style={{ background: "rgba(255,255,255,0.75)" }}>
+      <StageIndicator icon="checkmark" tint={C.brand} size={48} dots={false} />
       <span className="flex-1">
         <span className="block text-[15px] font-semibold">Ready to review</span>
-        <span className="block text-[13px]" style={{ color: C.text2s }}>48 transactions · Tap to review</span>
+        <span className="block text-[12px] font-medium" style={{ color: C.text2s }}>48 transactions · Tap to review</span>
       </span>
-    </Card>
-    <div className="mt-4 space-y-2 px-1">
-      {["Uploading", "Analyzing", "Organizing", "Ready to review"].map((s) => (
-        <p key={s} className="flex items-center gap-3 text-[15px] font-medium">
-          <span className="flex h-5 w-5 items-center justify-center rounded-full text-white" style={{ background: C.green }}><Check size={12} strokeWidth={3} /></span>
-          {s}
-        </p>
-      ))}
+      <Ic n="chevron.right" c={C.text2} s={14} />
     </div>
-    <p className="mt-4 text-center text-[13px]" style={{ color: C.text2 }}>Keep using Bento. We'll take it from here.</p>
   </Screen>
 );
 
+const ReviewRow = ({ name, amount, pill }: { name: string; amount: string; pill: ReactNode }) => (
+  <div className="flex items-center justify-between rounded-[22px] p-3" style={{ background: C.surface2 }}>
+    <span>
+      <span className="block text-[15px] font-semibold">{name}</span>
+      <span className="mt-1 block">{pill}</span>
+    </span>
+    <span className="text-[17px] font-semibold">{amount}</span>
+  </div>
+);
+
 const ImportReview = () => (
-  <Screen title="Review Your Transactions">
-    <Card radius={18} className="mb-3 flex items-center justify-between text-[14px]">
-      <span style={{ color: C.text2 }}>Importing to</span>
-      <span className="font-semibold">Everyday spending</span>
-    </Card>
-    <div className="space-y-2">
-      <TxRow name="Freshco" amount="$86.42" chip={<CategoryChip emoji="🥬" name="Groceries" color={C.green02} />} />
-      <TxRow name="Uber" amount="$18.90" chip={<CategoryChip emoji="🚕" name="Taxi & Rideshare" color={C.blue02} />} />
-      <TxRow name="Spotify" amount="$11.99" chip={<CategoryChip emoji="🎵" name="Music" color={C.purple02} />} />
+  <Screen>
+    <div className="relative mb-4 flex h-9 items-center justify-center">
+      <span className="absolute left-0"><Disc size={36} bg={C.surface2}><Ic n="chevron.left" c={C.text} s={14} /></Disc></span>
+      <p className="text-[17px] font-semibold">Review Your Transactions</p>
     </div>
-    <Card radius={18} className="mt-3 flex items-center justify-between text-[14px]">
-      <span className="font-medium">Update account balance?</span>
-      <Toggle on={false} />
-    </Card>
+    <p className="mb-2 text-[15px] font-medium" style={{ color: C.text2 }}>Select the destination account</p>
+    <div className="flex items-center gap-2 rounded-[22px] px-4 py-3" style={{ background: C.surface2 }}>
+      <span className="flex-1 text-[16px] font-medium">Importing to</span>
+      <Disc size={24} bg={alpha(C.blue03, 0.15)}><Ic n="bento-bank" c={C.blue03} s={13} /></Disc>
+      <span className="text-[16px] font-medium">Everyday spending</span>
+      <Ic n="chevron.up.chevron.down" c={C.text3} s={12} />
+    </div>
+    <p className="mb-2 mt-4 text-[15px] font-semibold" style={{ color: C.text2 }}>December 9, 2026</p>
+    <div className="space-y-2">
+      <ReviewRow name="Freshco" amount="$86.42" pill={<CategoryPill emoji="🥬" name="Groceries" color={C.green02} />} />
+      <ReviewRow name="Uber" amount="$18.90" pill={<CategoryPill emoji="🚗" name="Rideshare" color={C.blue02} />} />
+    </div>
     <PrimaryButton>Add 48 Transactions</PrimaryButton>
   </Screen>
 );
 
-const JAPAN = [["Japan Airlines", 912], ["Hotel Gracery", 386], ["Shinkansen", 190], ["Don Quijote", 85]] as const;
+/* ------------------------------------------------------------ rules & Benii */
 
 const BeniiTripRule = () => (
   <Screen>
     <div className="space-y-4">
       <UserBubble>Create a rule that tags everything from July 1 to July 14 as Japan trip</UserBubble>
-      <Card radius={20} className="space-y-2 text-[14px]">
-        <p className="flex items-center gap-2 text-[15px] font-semibold"><AppIcon name="benii.fill" color={C.brand} size={16} />Japan trip</p>
-        <p><span style={{ color: C.text2s }}>If</span> <b>Date</b> <span style={{ color: C.text2s }}>is between</span> Jul 1 – Jul 14</p>
-        <p><span style={{ color: C.text2s }}>Then</span> <b>Add Tags</b> <TagChip name="Japan trip" color={C.blue02} /></p>
-        <p className="flex items-center justify-between pt-1"><span className="font-medium">Apply to past transactions</span><Toggle on /></p>
-        <p className="rounded-full py-2.5 text-center text-[15px] font-semibold text-white" style={{ background: C.text }}>Create 1 Rule</p>
-      </Card>
-      <Card>
-        <WidgetHeader title="Japan trip" color={C.blue02} />
-        <p className="mt-3 text-[28px] font-bold">$1,737</p>
-        <p className="text-[13px]" style={{ color: C.text2 }}>Spent</p>
-        <div className="mt-3 space-y-1.5">
-          {JAPAN.map(([n, v]) => (
-            <p key={n} className="flex justify-between text-[14px]"><span>{n}</span><span className="font-medium">${v}</span></p>
-          ))}
-        </div>
-      </Card>
+      <div className="rounded-[24px] p-6" style={{ background: C.surface3 }}>
+        <p className="text-[20px] font-semibold">Review rule</p>
+        <p className="mt-4 flex items-center gap-2 text-[17px] font-semibold">
+          <Disc size={24} bg={alpha(C.green02, 0.25)}><Ic n="arrow.triangle.branch" c={C.green02} s={12} /></Disc>Japan trip
+        </p>
+        <p className="mt-2 text-[15px] font-medium" style={{ color: C.text2 }}>IF date between 2026-07-01 and 2026-07-14, THEN add tag Japan trip</p>
+        <p className="mt-4 flex items-center justify-between rounded-[12px] px-3 py-2.5 text-[13px] font-semibold" style={{ background: C.surface2 }}>
+          Review<Ic n="chevron.right" c={C.text2} s={12} />
+        </p>
+      </div>
+      <WidgetCard className="w-[180px]">
+        <WidgetTitle title="Japan trip" color={C.blue02} />
+        <div className="mt-6"><Ic n="bento-tag-fill" c={C.blue02} s={32} /></div>
+        <p className="mt-2 text-[17px] font-semibold">$1,737</p>
+        <p className="text-[15px] font-semibold" style={{ color: C.text2 }}>Spent</p>
+      </WidgetCard>
     </div>
   </Screen>
 );
 
-const TagBudgetWidget = () => (
-  <Screen>
-    <Card>
-      <WidgetHeader title="Kitchen Reno" color={C.orange02} />
-      <div className="mt-3"><Ring value={2790 / 4000} color={C.orange02} label="$2,790" sub="of $4,000" /></div>
-    </Card>
-    <div className="mt-3 space-y-2">
-      <TxRow name="IKEA" amount="$1,180" tag={<TagChip name="Kitchen Reno" color={C.orange02} />} />
-      <TxRow name="Home Depot" amount="$640" tag={<TagChip name="Kitchen Reno" color={C.orange02} />} />
+const RuleCard = ({ title, right, children }: { title: string; right?: ReactNode; children: ReactNode }) => (
+  <div className="rounded-[20px] p-4" style={{ background: C.surface2 }}>
+    <div className="flex items-center gap-2">
+      <Disc size={24} bg={alpha(C.teal, 0.2)}><Ic n="bento-merchant-fill" c={C.teal} s={13} /></Disc>
+      <span className="text-[17px] font-semibold">{title}</span><Ic n="chevron.down" c={C.text2} s={12} />
+      <span className="ml-auto">{right}</span>
     </div>
-  </Screen>
+    <div className="mt-3">{children}</div>
+  </div>
 );
 
 const MerchantRule = () => (
-  <Screen title="New Rule">
-    <Card radius={20} className="space-y-3 text-[15px]">
-      <p className="text-[13px] font-semibold uppercase tracking-wide" style={{ color: C.text2 }}>If</p>
-      <p><span className="font-medium">Merchant</span> <span style={{ color: C.text2s }}>contains</span> <span className="rounded-md px-1.5 py-0.5 font-mono text-[13px]" style={{ background: C.card3 }}>AMZN Mktp</span></p>
-      <p className="text-[13px] font-semibold uppercase tracking-wide" style={{ color: C.text2 }}>Then</p>
-      <p><span className="font-medium">Set Merchant</span> <span style={{ color: C.text2s }}>to</span> <b>Amazon</b></p>
-    </Card>
-    <Card radius={20} className="mt-3 flex items-center justify-between text-[15px]">
-      <span className="font-medium">Apply to past transactions</span>
-      <Toggle on />
-    </Card>
+  <Screen>
+    <InlineHeader title="Create Rule" close={false} />
+    <p className="mb-2 text-[17px] font-semibold" style={{ color: C.text2s }}>If</p>
+    <RuleCard title="Merchant" right={
+      <span className="flex items-center gap-1 rounded-[8px] px-2 py-1 text-[11px] font-semibold" style={{ background: alpha(C.brand, 0.25), color: C.brand }}>
+        contains<Ic n="chevron.down" c={C.brand} s={9} />
+      </span>
+    }>
+      <TextField value="AMZN Mktp" />
+    </RuleCard>
+    <p className="mb-2 mt-5 text-[17px] font-semibold" style={{ color: C.text2s }}>Then</p>
+    <RuleCard title="Set Merchant">
+      <p className="flex items-center gap-2 rounded-[12px] px-3 py-2.5 text-[17px]" style={{ background: C.surface3 }}>
+        <span className="flex h-6 w-6 items-center justify-center rounded-[6px]" style={{ background: alpha(C.teal, 0.25) }}><Ic n="bento-merchant-fill" c={C.teal} s={14} /></span>
+        <span className="flex-1">Amazon</span><Ic n="chevron.right" c={C.text2} s={12} />
+      </p>
+    </RuleCard>
+    <PrimaryButton>Finalize</PrimaryButton>
   </Screen>
 );
+
+const BeniiReply = ({ icon, color, children }: { icon: string; color: string; children: ReactNode }) => (
+  <div className="flex items-start gap-2">
+    <Disc size={24} bg={alpha(color, 0.15)}><Ic n={icon} c={color} s={14} /></Disc>
+    <p className="text-[17px] leading-snug">{children}</p>
+  </div>
+);
+
+const GROCERIES: [string, number][] = [["Jul", 412], ["Aug", 538], ["Sep", 471], ["Oct", 446], ["Nov", 398]];
 
 const BeniiChart = () => (
   <Screen>
     <div className="space-y-4">
       <UserBubble>Can you graph my grocery spending by month?</UserBubble>
-      <BeniiLine>Your grocery spending peaked in August and has eased off since.</BeniiLine>
-      <Card>
-        <WidgetHeader title="Groceries" color={C.green02} />
-        <div className="mt-4"><Bars color={C.green02} data={[["Jul", 412], ["Aug", 538], ["Sep", 471], ["Oct", 446], ["Nov", 398]]} /></div>
-      </Card>
-      <p className="flex items-center justify-center gap-2 text-[14px] font-semibold" style={{ color: C.brand }}><Plus size={16} />Add to Dashboard</p>
+      <BeniiReply icon="insight" color={C.brand}>Your grocery spending peaked in August and has eased off since.</BeniiReply>
+      <div className="rounded-[24px] p-6" style={{ background: C.surface3 }}>
+        <p className="text-[20px] font-semibold">Grocery spending by month</p>
+        <p className="text-[15px] font-medium" style={{ color: C.text2 }}>Jul 1 – Nov 30, 2026</p>
+        <div className="mt-4 flex h-[200px] items-end gap-3">
+          {GROCERIES.map(([m, v]) => (
+            <div key={m} className="flex w-0 flex-1 flex-col items-center gap-1.5">
+              {v === 538 && <span className="whitespace-nowrap rounded-[8px] px-1.5 py-0.5 text-[11px] font-semibold" style={{ background: C.surface2 }}>Aug peak · $538</span>}
+              <div className="w-full rounded-t-[20px]" style={{ height: (v / 538) * 140, background: C.brand }} />
+              <span className="text-[12px]" style={{ color: C.text2 }}>{m}</span>
+            </div>
+          ))}
+        </div>
+        <p className="mt-4 flex items-center justify-between text-[15px] font-medium">View monthly details<Ic n="chevron.down" c={C.text2} s={12} /></p>
+        <PrimaryButton>View Transactions</PrimaryButton>
+      </div>
     </div>
   </Screen>
 );
 
-const BeniiPrompts = () => {
-  const groups: [string, string[]][] = [
-    ["Insights", ["Where does my money go?", "Why did my spending change last month?", "Compare two merchants"]],
-    ["Organize", ["Tag transactions", "Recategorize transactions"]],
-    ["Plan", ["How am I tracking on my budgets?", "Review my subscriptions", "Find ways to save money"]],
-  ];
-  return (
-    <Screen>
-      <p className="text-center text-[20px] font-bold">How can I help you today?</p>
-      <div className="mt-4 space-y-4">
-        {groups.map(([g, items]) => (
-          <div key={g}>
-            <p className="mb-2 text-[13px] font-semibold uppercase tracking-wide" style={{ color: C.text2 }}>{g}</p>
-            <div className="flex flex-wrap gap-2">
-              {items.map((t) => <span key={t} className="rounded-full px-3 py-1.5 text-[14px] font-medium" style={{ background: C.card }}>{t}</span>)}
-            </div>
-          </div>
-        ))}
-      </div>
-      <p className="mt-5 rounded-full px-4 py-3 text-[15px]" style={{ background: C.card, color: C.text2 }}>Ask Benii</p>
-    </Screen>
-  );
-};
+const EXPLORE = [
+  { title: "Create", icon: "create", color: C.orange02, headline: "Build your financial toolkit", description: "Benii can create new tags, categories, budgets and smart rules for you." },
+  { title: "Insights", icon: "insight", color: C.brand, headline: "Understand what's happening and why", description: "Uncover spending patterns, compare trends, and understand your financial habits." },
+  { title: "Organize", icon: "organize", color: C.teal02, headline: "Clean up and organize your transactions", description: "Fix miscategorized transactions, apply bulk tags, and clean up your data." },
+  { title: "Plan", icon: "planning", color: C.rose01, headline: "Look ahead and stay on track", description: "Set budgets, identify savings opportunities, and stay on track with your goals." },
+];
 
-const HideCategories = () => (
+const INSIGHT_PROMPTS: [string, string][] = [
+  ["How has my spending trended over the last 3 months?", "Monthly trend"],
+  ["Where does my money go?", "Your top categories"],
+  ["Why did my spending change last month?", "See what drove the difference"],
+  ["Compare two merchants", "e.g., Uber vs. Lyft"],
+];
+
+const BeniiPrompts = () => (
   <Screen>
-    <Card radius={24}>
-      <p className="flex items-center gap-2 text-[19px] font-semibold"><Eye size={18} style={{ color: C.text2s }} />Category visibility</p>
-      <p className="mt-2 text-[14px] leading-snug" style={{ color: C.text2s }}>
-        Hide unused categories from pickers, budgets, and Benii’s category lists. Find them under Unused categories here, or choose Always show to bring one back.
-      </p>
-      <p className="mt-4 flex items-center justify-between text-[15px] font-medium">Hide unused categories<Toggle on /></p>
-    </Card>
-    <Card radius={20} className="mt-3 space-y-3">
-      {([["🥬", "Groceries"], ["🍽️", "Restaurant"], ["⛽", "Gas"]] as const).map(([e, n]) => (
-        <p key={n} className="flex items-center gap-2 text-[15px]"><span aria-hidden>{e}</span>{n}</p>
-      ))}
-      <p className="flex items-center justify-between border-t pt-3 text-[15px]" style={{ borderColor: C.card3, color: C.text2s }}>
-        Unused categories (2)<ChevronDown size={16} />
-      </p>
-    </Card>
+    <InlineHeader title="Explore" close={false} />
+    <div className="space-y-3">
+      {EXPLORE.map((c) => {
+        const open = c.title === "Insights";
+        return (
+          <div key={c.title} className="rounded-[24px] p-5" style={{ background: C.surface2 }}>
+            <div className="flex items-start gap-3">
+              <span className="flex-1">
+                <span className="inline-flex items-center gap-1.5 rounded-[22px] px-2.5 py-1 text-[13px] font-semibold" style={{ background: alpha(c.color, 0.25), color: c.color }}>
+                  <Ic n={c.icon} c={c.color} s={18} />{c.title}
+                </span>
+                <span className="mt-2 block text-[17px] font-semibold">{c.headline}</span>
+                <span className="block text-[13px]" style={{ color: C.text2 }}>{c.description}</span>
+              </span>
+              <Ic n="chevron.down" c={C.text3} s={14} style={open ? { transform: "rotate(180deg)" } : undefined} />
+            </div>
+            {open && (
+              <div className="mt-4 space-y-2">
+                {INSIGHT_PROMPTS.map(([q, sub]) => (
+                  <div key={q} className="flex items-center gap-3 rounded-[24px] px-4 py-3" style={{ background: C.surface3 }}>
+                    <Disc size={32} bg={alpha(c.color, 0.15)}><Ic n={c.icon} c={c.color} s={18} /></Disc>
+                    <span className="flex-1">
+                      <span className="block text-[15px] font-medium leading-snug">{q}</span>
+                      <span className="block text-[11px] italic" style={{ color: C.text2 }}>{sub}</span>
+                    </span>
+                    <Ic n="chevron.right" c={C.text3} s={12} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  </Screen>
+);
+
+/* ------------------------------------------------------------ budgets & widgets */
+
+const TagBudgetWidget = () => (
+  <Screen>
+    <WidgetCard className="flex items-stretch justify-between gap-4">
+      <div className="flex flex-col">
+        <WidgetTitle title="Kitchen Reno" color={C.orange02} />
+        <div className="mt-6"><Ic n="bento-tag-fill" c={C.orange02} s={32} /></div>
+        <p className="mt-2 text-[17px] font-semibold">$2,790</p>
+        <p className="text-[15px] font-semibold" style={{ color: C.text2 }}>of $4,000.00</p>
+      </div>
+      <Ring value={2790 / 4000} color={C.orange02} size={140} line={8} />
+    </WidgetCard>
+  </Screen>
+);
+
+const SmallBudget = ({ name, emoji, color, spent, limit, status }: { name: string; emoji: string; color: string; spent: number; limit: number; status?: string }) => (
+  <WidgetCard>
+    <WidgetTitle title={name} color={color} />
+    <div className="mt-3 flex justify-center">
+      <Ring value={spent / limit} color={color} size={68} line={6}><span className="text-[26px]" aria-hidden>{emoji}</span></Ring>
+    </div>
+    <p className="mt-2 flex items-center justify-center gap-1 text-[17px] font-semibold">${spent}{status && <Ic n="exclamationmark.circle.fill" c={status} s={12} />}</p>
+    <p className="text-center text-[15px] font-semibold" style={{ color: C.text2 }}>of ${limit}</p>
+  </WidgetCard>
+);
+
+const BudgetStatus = () => (
+  <Screen>
+    <div className="grid grid-cols-2 gap-3">
+      <SmallBudget name="Groceries" emoji="🥬" color={C.green02} spent={402} limit={650} />
+      <SmallBudget name="Restaurant" emoji="🍽️" color={C.rose01} spent={318} limit={375} status={C.statusOrange} />
+      <SmallBudget name="Coffee Shops" emoji="☕" color={C.orange02} spent={92} limit={80} status={C.statusRed} />
+      <SmallBudget name="Gas" emoji="⛽" color={C.blue02} spent={96} limit={200} />
+    </div>
   </Screen>
 );
 
 const BUDGET_ROWS = [["🥬", "Groceries", "$650.00"], ["🍽️", "Restaurant", "$375.00"], ["☕", "Coffee Shops", null]] as const;
 
 const BudgetList = () => (
-  <Screen title="Budgets">
-    <div className="mb-3 flex rounded-full p-1 text-[14px] font-semibold" style={{ background: C.card3 }}>
-      <span className="flex-1 rounded-full py-1.5 text-center" style={{ background: C.card }}>Categories</span>
-      <span className="flex-1 py-1.5 text-center" style={{ color: C.text2s }}>Tags</span>
-    </div>
-    <div style={{ background: C.card, borderRadius: 24 }}>
-      <div className="px-5 pb-3 pt-4">
-        <p className="flex items-center gap-2 text-[15px]">
-          <span className="inline-block h-2 w-2 rounded-full" style={{ background: C.rose01 }} />
-          <span className="flex-1">Food &amp; Dining</span>
-          <ChevronDown size={16} style={{ color: C.text3 }} />
+  <Screen>
+    <LargeTitle>Budgets</LargeTitle>
+    <Segmented items={["Categories", "Tags"]} selected="Categories" />
+    <div className="mt-3 rounded-[24px]" style={{ background: C.surface2 }}>
+      <div className="px-6 pb-2 pt-4">
+        <p className="flex items-center gap-2 text-[16px]">
+          <Dot color={C.rose01} /><span className="flex-1">Food &amp; Dining</span>
+          <Ic n="chevron.right" c={C.text3} s={14} style={{ transform: "rotate(90deg)" }} />
         </p>
-        <div className="mt-3 flex items-center justify-center gap-5 rounded-[24px] py-3" style={{ background: C.card3 }}>
-          <span className="text-center">
-            <span className="block text-[17px] font-semibold">$1,025.00</span>
-            <span className="text-[12px]" style={{ color: C.text2 }}>Total Budgeted</span>
-          </span>
-          <span className="h-5 w-0.5 rounded-full" style={{ background: C.text3 }} />
-          <span className="text-center">
-            <span className="block text-[17px] font-semibold">2 of 3</span>
-            <span className="text-[12px]" style={{ color: C.text2 }}>budgets</span>
-          </span>
+        <div className="mt-3 flex h-[75px] items-center justify-center gap-4 rounded-[24px]" style={{ background: C.surface3 }}>
+          <span className="text-center"><span className="block text-[17px] font-semibold">$1,025.00</span><span className="text-[13px]" style={{ color: C.text2 }}>Total Budgeted</span></span>
+          <span className="h-5 w-0.5 rounded-full" style={{ background: C.separator }} />
+          <span className="text-center"><span className="block text-[17px] font-semibold">2 of 3</span><span className="text-[13px]" style={{ color: C.text2 }}>budgets</span></span>
         </div>
       </div>
-      {BUDGET_ROWS.map(([e, n, amount]) => (
-        <div key={n} className="flex items-center gap-2 px-5 py-3 text-[15px]" style={{ borderTop: `1px solid ${C.card3}` }}>
-          <span aria-hidden>{e}</span>
-          <span className="flex-1">{n}</span>
-          {amount
-            ? <span className="font-semibold">{amount}</span>
-            : <span className="text-[13px]" style={{ color: C.text2 }}>Not set</span>}
-          <MoreVertical size={16} style={{ color: C.text2s }} />
+      {BUDGET_ROWS.map(([e, n, amount], i) => (
+        <div key={n}>
+          {i > 0 && <div className="ml-10 h-px" style={{ background: C.separator }} />}
+          <div className="flex h-[52px] items-center gap-1.5 px-5 text-[16px]">
+            <span aria-hidden>{e}</span><span className="flex-1">{n}</span>
+            {amount ? <span className="text-[17px] font-medium">{amount}</span> : <span className="text-[13px]" style={{ color: C.text2 }}>Not set</span>}
+            <span className="flex h-8 w-8 items-center justify-center"><Ic n="ellipsis" c={C.text2} s={14} style={{ transform: "rotate(90deg)" }} /></span>
+          </div>
         </div>
       ))}
     </div>
-    <Card radius={24} className="mt-3">
-      <p className="text-center text-[16px] font-semibold">Add Budget</p>
-      <p className="mt-3 flex items-center justify-center gap-2 text-[18px] font-semibold"><span aria-hidden>☕</span>Coffee Shops</p>
-      <div className="mt-3 rounded-[18px] px-4 py-2.5" style={{ background: C.card3 }}>
-        <span className="text-[13px]" style={{ color: C.text2 }}>Monthly Budget Amount</span>
-        <p className="text-[17px] font-semibold">$ 80.00</p>
-      </div>
-      <PrimaryButton>Add</PrimaryButton>
-    </Card>
   </Screen>
 );
 
-const BudgetWidget = ({ emoji, name, color, spent, limit, status }: {
-  emoji: string; name: string; color: string; spent: number; limit: number; status?: string;
-}) => (
-  <Card>
-    <p className="flex items-center gap-2 text-[15px] font-semibold">
-      <span aria-hidden>{emoji}</span>{name}
-      {status && <AlertCircle size={16} color="#fff" fill={status} aria-hidden />}
-    </p>
-    <div className="mt-3">
-      <Ring value={Math.min(spent / limit, 1)} color={color} label={`$${spent}`} sub={`of $${limit}`} />
+const BudgetEdit = () => (
+  <Screen>
+    <InlineHeader title="Add Budget" />
+    <div className="mb-4 flex flex-col items-center gap-1">
+      <span className="text-[48px] leading-none" aria-hidden>☕</span>
+      <p className="text-[22px] font-semibold">Coffee Shops</p>
     </div>
-  </Card>
+    <FieldContainer>
+      <FieldBox header="Monthly Budget Amount"><TextField prefix="$" value="80.00" /></FieldBox>
+    </FieldContainer>
+    <PrimaryButton>Add</PrimaryButton>
+  </Screen>
 );
 
-const BudgetStatus = () => (
+/* ------------------------------------------------------------ categories */
+
+const HideCategories = () => (
   <Screen>
-    <div className="space-y-3">
-      <BudgetWidget emoji="🥬" name="Groceries" color={C.green02} spent={402} limit={650} />
-      <BudgetWidget emoji="🍽️" name="Restaurant" color={C.rose01} spent={318} limit={375} status={C.statusOrange} />
-      <BudgetWidget emoji="☕" name="Coffee Shops" color={C.orange02} spent={92} limit={80} status={C.statusRed} />
+    <div className="rounded-[24px] p-5" style={{ background: C.surface2 }}>
+      <div className="flex items-center justify-between">
+        <p className="text-[22px] font-semibold">Category visibility</p>
+        <Disc size={38} bg={C.closeFill}><Ic n="xmark" c={C.text2} s={13} /></Disc>
+      </div>
+      <p className="mt-2 text-[15px] leading-snug" style={{ color: C.text2 }}>
+        Hide unused categories from pickers, budgets, and Benii’s category lists. Find them under Unused categories here, or choose Always show to bring one back.
+      </p>
+      <p className="mt-4 flex items-center justify-between text-[17px]">Hide unused categories<Toggle /></p>
     </div>
+    <p className="mb-2 ml-4 mt-5 flex items-center gap-2 text-[15px] font-semibold" style={{ color: C.text2 }}><Dot color={C.rose01} size={9} />Food &amp; Dining</p>
+    <div className="rounded-[20px]" style={{ background: C.surface2 }}>
+      {([["🥬", "Groceries"], ["🍽️", "Restaurant"]] as const).map(([e, n], i) => (
+        <div key={n}>
+          {i > 0 && <div className="ml-12 h-px" style={{ background: C.separator }} />}
+          <p className="flex items-center gap-2 px-4 py-3 text-[17px]"><span aria-hidden>{e}</span><span className="flex-1">{n}</span><Ic n="ellipsis" c={C.text2} s={14} /></p>
+        </div>
+      ))}
+    </div>
+    <p className="mt-3 flex items-center justify-between rounded-[20px] px-4 py-3 text-[17px]" style={{ background: C.surface2, color: C.text2 }}>
+      Unused categories (2)<Ic n="chevron.down" c={C.text2} s={13} />
+    </p>
   </Screen>
 );
 
 const CreateCategory = () => (
-  <Screen title="Create Category">
-    <div className="flex flex-col items-center">
-      <span className="flex h-20 w-20 items-center justify-center rounded-full text-[36px]" style={{ background: C.card }} aria-hidden>🧗</span>
-      <p className="mt-2 text-[20px] font-semibold">Climbing gym</p>
+  <Screen>
+    <InlineHeader title="Create Category" />
+    <div className="mb-4 flex flex-col items-center gap-2">
+      <Disc size={92} bg={alpha(C.green02, 0.25)}><span className="text-[36px]" aria-hidden>🧗</span></Disc>
+      <p className="text-[22px] font-semibold" style={{ color: C.green02 }}>Climbing gym</p>
     </div>
-    <Card radius={20} className="mt-4 space-y-3 text-[15px]">
-      <div>
-        <span className="text-[13px]" style={{ color: C.text2 }}>Type</span>
-        <div className="mt-1 flex rounded-full p-1 text-[14px] font-semibold" style={{ background: C.card3 }}>
-          {["Expenses", "Income", "Transfers"].map((t) => (
-            <span key={t} className="flex-1 rounded-full py-1.5 text-center"
-              style={t === "Expenses" ? { background: C.card } : { color: C.text2s }}>{t}</span>
-          ))}
-        </div>
-      </div>
-      <div className="border-t pt-2" style={{ borderColor: C.card3 }}>
-        <span className="text-[13px]" style={{ color: C.text2 }}>Name</span>
-        <p className="font-medium">Climbing gym</p>
-      </div>
-      <div className="border-t pt-2" style={{ borderColor: C.card3 }}>
-        <span className="text-[13px]" style={{ color: C.text2 }}>Group</span>
-        <p className="flex items-center justify-between font-medium">Health &amp; Fitness<ChevronRight size={16} style={{ color: C.text3 }} /></p>
-      </div>
-    </Card>
+    <FieldContainer>
+      <FieldBox header="Type"><Segmented items={["Expenses", "Income", "Transfers"]} selected="Expenses" track={C.surface3} /></FieldBox>
+      <FieldBox header="Name"><TextField value="Climbing gym" /></FieldBox>
+      <FieldBox header="Group">
+        <p className="flex items-center gap-2 rounded-[12px] px-3 py-3 text-[17px]" style={{ background: C.surface3 }}>
+          <Dot color={C.green02} size={10} /><span className="flex-1">Health &amp; Fitness</span><Ic n="chevron.up.chevron.down" c={C.text2} s={12} />
+        </p>
+      </FieldBox>
+    </FieldContainer>
     <PrimaryButton>Create</PrimaryButton>
   </Screen>
 );
 
-const Wishlist = () => (
-  <Screen title="Wishlist">
-    <div className="space-y-3">
-      {([["Savings goals", "Set money aside and follow your progress.", 33, true], ["Shared budgets", "Budget together with a partner.", 21, false]] as const).map(([t, d, v, voted]) => (
-        <Card key={t} radius={20} className="flex items-start justify-between gap-3">
-          <span><span className="block text-[16px] font-semibold">{t}</span><span className="text-[14px]" style={{ color: C.text2s }}>{d}</span></span>
-          <span className="flex flex-col items-center rounded-2xl px-3 py-2 text-[13px] font-semibold"
-            style={voted ? { background: C.brand, color: "#fff" } : { background: C.card3, color: C.text2s }}>
-            <ThumbsUp size={14} />{v}
-          </span>
-        </Card>
-      ))}
-      <p className="flex items-center justify-center gap-2 pt-1 text-[15px] font-semibold" style={{ color: C.brand }}><Plus size={16} />Share an idea</p>
-    </div>
-  </Screen>
+/* ------------------------------------------------------------ dashboards */
+
+const ModeCard = ({ color, icon, mode, detail }: { color: string; icon: string; mode: string; detail: string }) => (
+  <div className="flex gap-4">
+    <span className="w-1 shrink-0 rounded-sm" style={{ background: color }} />
+    <span>
+      <span className="flex items-center gap-2 text-[16px] font-semibold"><Disc size={24} bg={color}><Ic n={icon} c="#FFFFFF" s={13} /></Disc>{mode}</span>
+      <span className="mt-2 block text-[15px]" style={{ color: C.text2s }}>{detail}</span>
+      <span className="mt-2 flex items-center gap-1 text-[12px] font-medium" style={{ color: C.text2 }}><Ic n="info.circle.fill" c={C.text2} s={12} />Learn more</span>
+    </span>
+  </div>
 );
 
-const DashboardTypes = () => (
-  <Screen title="Add Dashboard">
-    <div className="space-y-3">
-      <OptionRow icon={<CalendarRange size={18} />} color={C.brand} title="Everyday" detail="Keep track of daily metrics for life, budgets and habits" />
-      <OptionRow icon={<Plane size={18} />} color={C.blue02} title="Event" detail="For trips, projects or one-time events, for custom start and end dates" />
-    </div>
-  </Screen>
+const DateBox = ({ children }: { children: ReactNode }) => (
+  <span className="flex-1 rounded-[12px] px-3 py-2.5 text-center text-[15px] font-medium" style={{ background: C.surface3 }}>{children}</span>
 );
 
-const WidgetFamilies = () => (
+const CreateDashboard = ({ event = false }: { event?: boolean }) => (
   <Screen>
-    <p className="mb-4 text-[22px] font-bold">What would you like to track?</p>
-    <div className="grid grid-cols-2 gap-3">
-      {([["Accounts", <Building2 size={20} />, C.blue02], ["Categories", <AppIcon name="radialProgress" color={C.green02} size={20} />, C.green02],
-        ["Merchants", <ArrowUpRight size={20} />, C.teal], ["Tags", <Tag size={20} />, C.orange02]] as const).map(([n, icon, color]) => (
-        <Card key={n} className="flex flex-col gap-6">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full" style={{ background: tint(color, 0.15), color }}>{icon}</span>
-          <span className="text-[16px] font-semibold">{n}</span>
-        </Card>
+    <InlineHeader title="Create Dashboard" />
+    <p className="mb-2 text-[15px] font-medium" style={{ color: C.text2 }}>Dashboard Type</p>
+    <Segmented items={["Everyday", "Event"]} selected={event ? "Event" : "Everyday"} />
+    <div className="mt-5">
+      <FieldContainer>
+        {event
+          ? <ModeCard color={C.fuchsia02} icon="flag.fill" mode="Event Mode" detail="For trips, projects or one-time events" />
+          : <ModeCard color={C.brand} icon="arrow.2.circlepath" mode="Everyday Mode" detail="For ongoing budgets and spending habits" />}
+        <FieldBox header="Name"><TextField placeholder={event ? "Europe Trip..." : "Apartment Expenses..."} /></FieldBox>
+        {event ? (
+          <>
+            <FieldBox header="Date Mode"><Segmented items={["Since", "Fixed"]} selected="Fixed" track={C.surface3} /></FieldBox>
+            <FieldBox header="From → To">
+              <div className="flex gap-2"><DateBox>Jul 1, 2026</DateBox><DateBox>Jul 14, 2026</DateBox></div>
+            </FieldBox>
+          </>
+        ) : (
+          <FieldBox header="Date Range"><Segmented items={["Weekly", "Monthly", "Yearly"]} selected="Monthly" track={C.surface3} /></FieldBox>
+        )}
+        <FieldBox header="Connected Accounts">
+          <div className="flex items-center gap-3 rounded-[12px] p-4" style={{ background: C.surface3 }}>
+            <span className="flex-1">
+              <span className="block text-[15px] font-medium">Track all accounts</span>
+              <span className="block text-[12px]" style={{ color: C.text2 }}>Auto-includes new accounts in USD</span>
+            </span>
+            <Toggle />
+          </div>
+        </FieldBox>
+      </FieldContainer>
+    </div>
+    <p className="mt-4 flex items-center justify-center gap-2 text-[12px]" style={{ color: C.text2 }}>
+      <Ic n="checkmark.circle.fill" c={C.text2} s={14} />You can edit everything except dashboard type later
+    </p>
+    <PrimaryButton>Create</PrimaryButton>
+  </Screen>
+);
+
+const ADD_MENU = [
+  ["widget.small.badge.plus", C.blue02, "Add Widget"],
+  ["plus.square.fill.on.square.fill", C.purple02, "Add Dashboard"],
+  ["plus", C.green02, "Add Transaction"],
+] as const;
+
+const AddMenu = () => (
+  <Screen>
+    <div className="space-y-3">
+      {ADD_MENU.map(([icon, color, title]) => (
+        <div key={title} className="flex items-center gap-3 rounded-[22px] px-4 py-3" style={{ background: C.surface2 }}>
+          <Disc size={44} bg={alpha(color, 0.15)}><Ic n={icon} c={color} s={20} /></Disc>
+          <span className="text-[17px] font-medium">{title}</span>
+        </div>
       ))}
+    </div>
+  </Screen>
+);
+
+const FAMILIES = [["bento-bank-fill", C.blue03], ["bento-folder-fill", C.fuchsia02], ["bento-merchant-fill", C.teal], ["bento-tag-fill", C.orange02]] as const;
+
+const WidgetGallery = () => (
+  <Screen>
+    <Disc size={32} bg={alpha(C.fuchsia02, 0.2)}><Ic n="bento-folder-fill" c={C.fuchsia02} s={16} /></Disc>
+    <p className="mt-2 text-[28px] font-semibold">Category Widgets</p>
+    <p className="text-[17px] font-semibold" style={{ color: C.text2 }}>Spending and budgets by category</p>
+    <div className="mt-4 grid grid-cols-2 gap-3">
+      <SmallBudget name="Groceries" emoji="🥬" color={C.green02} spent={402} limit={650} />
+      <WidgetCard>
+        <WidgetTitle title="Restaurant" color={C.rose01} />
+        <p className="mt-6 text-[30px] leading-none" aria-hidden>🍽️</p>
+        <p className="mt-3 text-[17px] font-semibold">$318</p>
+        <p className="text-[15px] font-semibold" style={{ color: C.text2 }}>Spent</p>
+      </WidgetCard>
+    </div>
+    <div className="mx-auto mt-5 flex max-w-[260px] items-center justify-around rounded-full px-4 py-3 shadow-sm" style={{ background: "rgba(255,255,255,0.7)" }}>
+      {FAMILIES.map(([icon, color]) => <Ic key={icon} n={icon} c={color} s={22} />)}
+    </div>
+  </Screen>
+);
+
+/* ------------------------------------------------------------ more tab */
+
+const WishCard = ({ title, detail, votes, voted }: { title: string; detail: string; votes: number; voted: boolean }) => (
+  <div className="flex items-start justify-between gap-3 rounded-[24px] p-5" style={{ background: C.surface2 }}>
+    <span>
+      <span className="block text-[17px] font-semibold">{title}</span>
+      <span className="block text-[17px] font-medium" style={{ color: C.text2s }}>{detail}</span>
+    </span>
+    <span className="flex h-[58px] w-[44px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-full text-[17px] font-semibold"
+      style={voted ? { background: C.brand, color: C.inverted } : { background: alpha(C.brand, 0.2), color: C.brand }}>
+      <Ic n={voted ? "chevron.up.2" : "chevron.up"} c={voted ? C.inverted : C.brand} s={13} />{votes}
+    </span>
+  </div>
+);
+
+const Wishlist = () => (
+  <Screen>
+    <div className="relative mb-4 flex h-9 items-center justify-center">
+      <p className="text-[20px] font-semibold">Wishlist</p>
+      <span className="absolute right-0 flex gap-2">
+        <Disc size={36} bg={C.iconSecondary}><Ic n="tray.full" c={C.text2} s={16} /></Disc>
+        <Disc size={36} bg={C.text}><Ic n="plus" c={C.inverted} s={15} /></Disc>
+      </span>
+    </div>
+    <p className="text-[15px]" style={{ color: C.text2s }}>Suggest features and improvements for Bento, vote on ideas you like, and follow their progress.</p>
+    <div className="mt-4 inline-flex rounded-full p-1 text-[15px] font-semibold" style={{ background: C.surface2 }}>
+      <span className="rounded-full px-4 py-1.5" style={{ background: alpha(C.brand, 0.13), color: C.brand }}>Open</span>
+      <span className="px-4 py-1.5" style={{ color: C.text2 }}>Closed</span>
+    </div>
+    <div className="mt-4 space-y-3">
+      <WishCard title="Savings goals" detail="Set money aside and follow your progress." votes={33} voted />
+      <WishCard title="Shared budgets" detail="Budget together with a partner." votes={21} voted={false} />
     </div>
   </Screen>
 );
@@ -549,26 +794,29 @@ const RecurringCalendar = () => (
 type Figure = { render: () => JSX.Element; caption: string };
 
 export const FIGURES: Record<string, Figure> = {
-  "tracking-choice": { render: TrackingChoice, caption: "Bento's first setup screen lets you connect a bank, track manually, or explore with sample data." },
+  "tracking-choice": { render: TrackingChoice, caption: "Bento's setup screen: connect a bank with Plaid, track manually, or explore with sample data first." },
   "add-account-choice": { render: AddAccountChoice, caption: "More → Accounts → + opens the Add Account sheet." },
   "manual-account-form": { render: ManualAccountForm, caption: "A manual account needs a type and a name. The balance is optional." },
-  "add-transactions-sheet": { render: AddTransactionsSheet, caption: "The + on the Transactions tab offers voice, file import and manual entry." },
-  "voice-log": { render: VoiceLog, caption: "Speak naturally. Bento picks out dates, amounts and merchants, then lets you review before saving." },
-  "import-stages": { render: ImportStages, caption: "Imports run in the background while you keep using the app." },
+  "add-transactions-sheet": { render: AddTransactionsSheet, caption: "Tap + in Transactions to log by voice, import a file or add one by hand." },
+  "voice-log": { render: VoiceLog, caption: "Bento turns the dates, amounts and merchants it hears into chips, then lets you review before saving." },
+  "import-stages": { render: ImportStages, caption: "Imports run in the background. Tap the banner to see the current stage." },
   "import-review": { render: ImportReview, caption: "Nothing is saved until you review the transactions and tap Add." },
-  "benii-trip-rule": { render: BeniiTripRule, caption: "Benii drafts the rule for you to review. A tag widget then shows the trip's running total." },
+  "benii-trip-rule": { render: BeniiTripRule, caption: "Benii drafts the rule and you review it before it's created. A tag widget then shows the trip's running total." },
   "tag-budget-widget": { render: TagBudgetWidget, caption: "A tag with its own budget, shown as a progress ring on a dashboard." },
   "merchant-rule": { render: MerchantRule, caption: "One merchant rule renames messy bank text everywhere it appears." },
-  "benii-chart": { render: BeniiChart, caption: "Since Bento 2.1, Benii can answer with a chart and add it to your dashboard." },
-  "benii-prompts": { render: BeniiPrompts, caption: "Some of the suggested questions in Benii's Explore screen." },
+  "benii-chart": { render: BeniiChart, caption: "Since Bento 2.1, Benii can answer with a chart." },
+  "benii-prompts": { render: BeniiPrompts, caption: "Benii's Explore screen groups suggested questions into Create, Insights, Organize and Plan." },
   "hide-categories": { render: HideCategories, caption: "The eye at the top of Categories opens Category visibility. Unused categories move to their own section." },
-  "budget-list": { render: BudgetList, caption: "More → Budgets lists every category. Tap ••• → Add Budget to set a monthly amount." },
-  "budget-status": { render: BudgetStatus, caption: "Budget widgets show progress as a ring. Orange means you are on pace to overspend; red means over." },
-  "create-category": { render: CreateCategory, caption: "Tap + in More → Categories to create your own category, in any group." },
   wishlist: { render: Wishlist, caption: "Wishlist, in the More tab, lets you suggest and vote on features." },
-  "dashboard-types": { render: DashboardTypes, caption: "Everyday dashboards follow a week, month or year. Event dashboards have custom dates." },
-  "widget-families": { render: WidgetFamilies, caption: "Every widget starts by choosing what to track." },
+  "dashboard-types": { render: () => <CreateDashboard />, caption: "Create Dashboard: an Everyday dashboard follows a week, month or year." },
+  "dashboard-event": { render: () => <CreateDashboard event />, caption: "An Event dashboard covers the dates you choose, up to a year." },
+  "add-menu": { render: AddMenu, caption: "The + button on the Dashboards tab." },
+  "widget-families": { render: WidgetGallery, caption: "The Widget Gallery. Switch between account, category, merchant and tag widgets with the bar at the bottom." },
   "recurring-calendar": { render: () => <RecurringCalendar />, caption: "The Recurring widget puts upcoming bills and subscriptions on a calendar." },
+  "budget-list": { render: BudgetList, caption: "More → Budgets lists every category. Tap ⋮ → Add Budget to set a monthly amount." },
+  "budget-edit": { render: BudgetEdit, caption: "Enter the monthly amount and tap Add." },
+  "budget-status": { render: BudgetStatus, caption: "Budget widgets show progress as a ring. Orange means you're on pace to overspend; red means over." },
+  "create-category": { render: CreateCategory, caption: "Tap + in More → Categories to create your own category, in any group." },
 };
 
 export const AppFigure = ({ name }: { name: string }) => {

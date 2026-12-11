@@ -13,14 +13,16 @@ A category budget is a monthly limit for one kind of spending: $650 for grocerie
 
 1. Tap **More**, then **Budgets**.
 2. Stay on the **Categories** tab and tap a group, such as Food & Dining, to see its categories.
-3. Tap **•••** beside a category and choose **Add Budget**.
+3. Tap **⋮** beside a category and choose **Add Budget**.
 4. Enter the **Monthly Budget Amount** and tap **Add**.
 
 <!-- fig:budget-list -->
 
+<!-- fig:budget-edit -->
+
 Each group shows its **Total Budgeted** and how many of its categories have a budget, like "2 of 3 budgets". Categories without one say **Not set**.
 
-To change a limit later, tap **•••** and choose **Edit Budget**. **Remove Budget** deletes it, along with any budget widgets that track it.
+To change a limit later, tap **⋮** and choose **Edit Budget**. **Remove Budget** deletes it, along with any budget widgets that track it.
 
 ## Or let Benii suggest amounts
 
@@ -34,11 +36,11 @@ Benii looks at what you've actually been spending and proposes a monthly amount 
 
 ## Track it on your dashboard
 
-A budget is most useful where you'll see it every day. On an everyday dashboard, tap **+**, choose **Add Widget**, then **Categories → Budget**, and pick the budget to track.
+A budget is most useful where you'll see it every day. On an everyday dashboard, tap **+** and choose **Add Widget**. In **Category Widgets**, tap the budget ring preview, then **Select Budget**, and pick the budget to track.
 
 <!-- fig:budget-status -->
 
-The progress ring shows how much of the limit you've used. A small icon appears beside the name when something needs your attention:
+The progress ring shows how much of the limit you've used. A small icon appears beside the amount when something needs your attention:
 
 - **No icon:** you're on track.
 - **Orange:** you've spent at least half the budget, and at your current pace you'd finish the month 10% or more over.

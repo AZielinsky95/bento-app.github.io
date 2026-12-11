@@ -38,7 +38,7 @@ Here are 20 questions worth asking, grouped by what you're trying to do. The fir
 13. **"Create a rule that tags everything from July 1 to July 14 as Japan trip."** See the [trip recipe](/guides/track-the-cost-of-a-trip).
 14. **"Create a tag called Kitchen Reno."**
 
-When Benii proposes changes, you see them on a **Review Changes** screen first. Nothing changes until you tap **Apply**.
+When Benii proposes changes, you see them on a **Review Changes** screen first. Nothing changes until you tap the button at the bottom, such as **Update All** or **Create All**. Rules work a little differently: tap **Review** on the rule card, then **Finalize** and **Create Rule**.
 
 <!-- cta -->
 
@@ -53,7 +53,7 @@ When Benii proposes changes, you see them on a **Review Changes** screen first. 
 
 ## Turn an answer into a widget
 
-When Benii creates a category, tag or budget for you, it offers to track it on a dashboard. Choose **Add to Dashboard** and the matching Spending or Budget widget appears, so the answer stays visible instead of disappearing up the chat.
+When Benii creates a category, tag or budget for you, tap **Track on a dashboard**, choose the dashboard and tap **Add to Dashboard**. The matching Spending or Budget widget appears, so the answer stays visible instead of disappearing up the chat.
 
 ## Tips for better answers
 

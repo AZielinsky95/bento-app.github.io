@@ -21,7 +21,7 @@ Benii answers with a bar, line or pie chart depending on the question, and can s
 
 ## From chat to your dashboard
 
-When you create a category, tag or budget with Benii, you can now turn it into a dashboard widget straight from the chat. Tap **Add to Dashboard** and it appears on the dashboard you choose. No more re-creating in the widget gallery what you just set up in chat.
+When you create a category, tag or budget with Benii, you can now turn it into a dashboard widget straight from the chat. Tap **Track on a dashboard**, choose the dashboard, then tap **Add to Dashboard**. No more re-creating in the widget gallery what you just set up in chat.
 
 ## Tips & Tricks
 
@@ -37,7 +37,7 @@ There's a new **Tips & Tricks** section with quick lessons that walk you through
 
 ## New: Wishlist
 
-Help shape Bento's future. **Wishlist**, in the **More** tab, lets you browse feature requests, share your own ideas and vote for your favourites. The most-voted ideas help decide what we build next.
+Help shape Bento's future. **Wishlist**, in the **More** tab, lets you browse feature requests, suggest your own ideas and vote for your favourites. The most-voted ideas help decide what we build next.
 
 <!-- fig:wishlist -->
 

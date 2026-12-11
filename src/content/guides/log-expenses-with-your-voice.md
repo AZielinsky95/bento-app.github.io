@@ -39,7 +39,7 @@ If you don't say a date, Bento uses today. Say "tagged as" and a name to tag the
 Speech recognition isn't perfect, especially with unusual store names.
 
 - **Before saving:** tap a transaction on the review screen to edit the merchant, amount, category or tags.
-- **If the transcript is wrong:** choose **Edit what you said** and fix the words.
+- **If the transcript is wrong:** tap the keyboard button to open **Edit what you said** and fix the words.
 - **After saving:** open the transaction from the Transactions tab and edit it like any other.
 
 ## Languages

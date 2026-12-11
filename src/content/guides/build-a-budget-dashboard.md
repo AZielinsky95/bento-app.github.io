@@ -11,18 +11,22 @@ Most budgeting apps give everyone the same home screen. Bento gives you a set of
 
 ## Dashboards: everyday or event
 
-You can have up to **8 dashboards**, each with up to **12 widgets**. When you add one, you choose a type:
+You can have up to **8 dashboards**, each with up to **12 widgets**. On the Dashboards tab, tap **+** and choose **Add Dashboard**.
 
-- **Everyday:** "Keep track of daily metrics for life, budgets and habits." It follows a week, month or year. Tap the date at the top to switch between **Weekly**, **Monthly** and **Yearly**.
-- **Event:** "For trips, projects or one-time events, for custom start and end dates." Great for a [trip](/guides/track-the-cost-of-a-trip) or a [renovation](/guides/budget-a-project-with-a-tag).
+<!-- fig:add-menu -->
+
+On **Create Dashboard**, pick a **Dashboard Type**:
+
+- **Everyday:** "For ongoing budgets and spending habits." It follows a week, month or year: choose **Weekly**, **Monthly** or **Yearly** under **Date Range**.
+- **Event:** "For trips, projects or one-time events." You set the dates. Great for a [trip](/guides/track-the-cost-of-a-trip) or a [renovation](/guides/budget-a-project-with-a-tag).
 
 <!-- fig:dashboard-types -->
 
-You can't change the type later, so pick the one that fits. Each dashboard can track all your accounts or only the ones you choose.
+You can edit everything except the type later, so pick the one that fits. Each dashboard can track all your accounts (**Track all accounts**) or only the ones you choose.
 
 ## Widgets: four families
 
-Every widget starts with one question: **What would you like to track?**
+Tap **+**, then **Add Widget**, to open the widget gallery. The bar at the bottom switches between the four families: accounts, categories, merchants and tags. Tap a preview to see what it does and add it.
 
 <!-- fig:widget-families -->
 
@@ -71,9 +75,7 @@ An everyday dashboard set to **Yearly**:
 
 ## Let Benii add widgets for you
 
-When Benii creates a category, tag or budget, it offers **Add to Dashboard** to drop the matching widget onto a dashboard. Ask something like "Create a budget of $400 for groceries" and you can be tracking it a few seconds later.
-
-<!-- fig:benii-chart -->
+When Benii creates a category, tag or budget, tap **Track on a dashboard** under its reply, choose the dashboard, and tap **Add to Dashboard**. Ask something like "Create a budget of $400 for groceries" and you can be tracking it a few seconds later.
 
 ## Tips
 

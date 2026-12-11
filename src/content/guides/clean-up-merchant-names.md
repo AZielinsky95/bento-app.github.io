@@ -19,13 +19,13 @@ For the condition, choose **Merchant**, then **contains**, and type the part of 
 
 ## Step 2: Set the merchant
 
-For the action, choose **Set Merchant** and enter the name you want to see, like **Amazon**.
+For the action, choose **Set Merchant**, tap **Select merchant** and pick the name you want to see, like **Amazon**. The merchant has to exist in your transactions already.
 
 <!-- fig:merchant-rule -->
 
-## Step 3: Apply to past transactions
+## Step 3: Finalize and apply to past transactions
 
-Turn on **Apply to past transactions**. Bento renames every matching transaction you already have, and every new one from now on.
+Tap **Finalize** and give the rule a title. Turn on **Apply to past transactions** (it's off by default), then tap **Create Rule**. Bento renames every matching transaction you already have, and every new one from now on.
 
 <!-- cta -->
 
@@ -50,6 +50,6 @@ Rules can also match on **Amount**, **Account**, **Category** or **Date**, which
 
 ## Let Benii write the rules
 
-If you have a lot of messy names, ask Benii: "Add a rule" or "Recategorize transactions". Benii proposes the rules, you review them, and you create them all at once from the review screen.
+If you have a lot of messy names, ask Benii: "Add a rule" or "Recategorize transactions". Benii drafts each rule as a card. Tap **Review** to check it, then create it.
 
 Clean merchant names also make **Merchants** widgets more useful. **Top Habits** and **Top Spending** group by merchant, so "Amazon" shows up as one line instead of five.

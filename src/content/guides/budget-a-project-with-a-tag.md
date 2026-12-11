@@ -25,9 +25,9 @@ You have three ways to tag spending, depending on how much there is:
 
 ## Step 3: Set a budget on the tag
 
-Open **More → Budgets** and switch to the **Tags** tab. Tap **⋯** next to Kitchen Reno, choose **Add Budget**, enter an amount, and tap **Add**.
+Open **More → Budgets** and switch to the **Tags** tab. Tap **⋮** next to Kitchen Reno, choose **Add Budget**, enter an amount, and tap **Add**.
 
-Then add a **Tags → Budget** widget to a dashboard to watch progress as a ring or a bar.
+Then add a **Tags → Budget** widget to a dashboard to watch progress as a ring (or as monthly bars on a yearly dashboard).
 
 <!-- fig:tag-budget-widget -->
 

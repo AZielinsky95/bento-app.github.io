@@ -14,7 +14,7 @@ Subscriptions are easy to sign up for and easy to forget. A $12 streaming servic
 ## Add the Recurring widget
 
 1. On an everyday dashboard, tap **+** and choose **Add Widget**.
-2. Choose **Merchants**, then **Recurring**. Its description is "View upcoming recurring payments in a calendar format. Never miss a subscription or bill payment."
+2. In the widget gallery, tap the merchant icon at the bottom to switch to merchant widgets, then tap the calendar preview. Its sheet is titled **Recurring**: "View upcoming recurring payments in a calendar format. Never miss a subscription or bill payment."
 3. Tap **Add to Dashboard**.
 
 The widget shows a month at a time, with each charge on the day it's paid or expected. Switch your dashboard to **Yearly** to see what each merchant costs you over the year, with a breakdown chart.

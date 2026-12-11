@@ -17,7 +17,7 @@ Open Benii, Bento's AI assistant, and describe the trip:
 
 > Create a rule that tags everything from July 1 to July 14 as Japan trip
 
-Benii drafts a rule: if the transaction date is between July 1 and July 14, add the tag **Japan trip**. It shows you the rule to review first. Leave **Apply to past transactions** on so bookings you've already made get tagged too, then tap **Create 1 Rule**.
+Benii drafts a rule (if the transaction date is between July 1 and July 14, add the tag **Japan trip**) and shows it as a card. Tap **Review** to check it, then **Finalize**. Turn on **Apply to past transactions** so bookings you've already made get tagged too (it's off by default), and tap **Create Rule**.
 
 If you just say "Add a rule for my trip", Benii asks for the dates and the tag name.
 
@@ -27,15 +27,15 @@ Prefer to do it yourself? Go to **More → Rules**, add a rule with a **Date** c
 
 ## Step 2: Add a dashboard for the trip
 
-Tap **+** on your dashboards and choose **Add Dashboard**. Pick **Event**, which is built "for trips, projects or one-time events, for custom start and end dates", and name it after the trip. Set the start and end dates to match.
+Tap **+** on the Dashboards tab and choose **Add Dashboard**. Under **Dashboard Type**, pick **Event** ("For trips, projects or one-time events") and name it after the trip. Leave **Date Mode** on **Fixed** and set **From → To** to the trip dates. An event dashboard can cover up to a year.
 
-<!-- fig:dashboard-types -->
+<!-- fig:dashboard-event -->
 
 Keeping the trip on its own dashboard means it doesn't clutter your everyday view, and when the trip ends you still have a complete record.
 
 ## Step 3: Add a widget for the tag
 
-On the new dashboard, add a widget, choose **Tags**, then **Spending**, and select **Japan trip**. The widget shows the running total as you spend, and you can double-tap it to see every transaction behind the number.
+On the new dashboard, tap **+** and choose **Add Widget**. Switch to tag widgets with the tag icon at the bottom of the gallery, tap the spending preview, and select **Japan trip**. The widget shows the running total as you spend, and you can double-tap it to see every transaction behind the number.
 
 Worth adding too:
 

@@ -36,7 +36,7 @@ Pick your file in the iOS file picker. Bento works out whether it's a PDF or a C
 
 ## Step 3: Keep using the app while it processes
 
-A small banner at the bottom of the screen tracks the import as it moves through **Uploading**, **Analyzing** and **Organizing**. A typical statement takes under a minute. You don't need to wait on that screen: browse your dashboards, and tap the banner when it says **Ready to review**.
+A small banner at the bottom of the screen tracks the import. Tap it to see the current stage (**Uploading**, **Analyzing** or **Organizing**) and roughly how long is left. A typical statement takes under a minute. You don't need to wait: browse your dashboards, and tap the banner when it says **Ready to review**.
 
 <!-- fig:import-stages -->
 
@@ -48,9 +48,9 @@ Nothing is saved until you've checked it. On **Review Your Transactions**:
 
 1. Check the account under **Importing to**.
 2. Swipe left on any row to delete it, such as a duplicate you'd already added by voice.
-3. If some transactions are listed under **Needs Info**, Bento wasn't sure about them. Open each one, fix the details, then tap **Confirm all**.
-4. Optionally turn on **Update account balance?** and enter the balance from your statement. Bento doesn't copy the printed balance automatically.
-5. Tap **Add Transactions**.
+3. If you see something like **3 Transactions Need Info**, Bento wasn't sure about those. Open them, fix any details, then tap **Confirm all 3**.
+4. If some transactions are older than the account's balance, Bento asks **Update account balance?** Leave it off if your balance already includes them, or turn it on to add them to it. The balance printed on the statement isn't imported.
+5. Tap **Add 48 Transactions** (the number matches your file).
 
 <!-- fig:import-review -->
 

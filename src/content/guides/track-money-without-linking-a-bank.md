@@ -27,7 +27,7 @@ A manual account is a place to keep transactions you add yourself. There are thr
 - **Debit** for a chequing or savings account.
 - **Credit** for a credit card. The balance field becomes "Amount owed".
 
-Give it a name you'll recognise, such as "Everyday spending". Debit and credit accounts also ask for an institution, and the starting balance is optional. Tap **Create**.
+Give it a name you'll recognise, such as "Everyday spending". Debit and credit accounts also need an institution. The starting balance is optional. Tap **Create** (or **Create account** during setup).
 
 <!-- fig:manual-account-form -->
 
@@ -66,6 +66,6 @@ Manual tracking works best with a small, regular habit:
 ## Good to know
 
 - Statement imports and voice logs go into manual accounts, so create one before you start.
-- The balance printed on a statement isn't imported. When you review an import, you can turn on **Update account balance?** to set it yourself.
+- The balance printed on a statement isn't imported. Use **Update balance** in the account's **⋯** menu to match your bank.
 - You can switch to a linked bank later. Connect it from **More → Accounts → + → Connect with Plaid**. Manual accounts and their history stay where they are.
 - Some features need a Bento subscription, depending on your plan.
