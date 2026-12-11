@@ -41,13 +41,15 @@
       }(window.location))
     </script>
 
-    <!-- Preload critical images -->
-    <link rel="preload" href="/images/bentologo.svg" as="image" type="image/svg+xml" />
-    <link rel="preload" href="/images/handphone.png" as="image" type="image/png" />
-    <link rel="preload" href="/images/device1.png" as="image" type="image/png" />
-    <link rel="preload" href="/images/device2.png" as="image" type="image/png" />
-    <link rel="preload" href="/images/widgetspread.png" as="image" type="image/png" />
-    <link rel="preload" href="/images/banklvlsecurity.svg" as="image" type="image/svg+xml" />
+    <!-- Fonts: connect early instead of discovering them through a CSS @import -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap" />
+
+    <!-- Hero image (largest element on the homepage) -->
+    <link rel="preload" as="image" type="image/webp" href="/images/handphone-1600.webp"
+      imagesrcset="/images/handphone-900.webp 900w, /images/handphone-1600.webp 1600w"
+      imagesizes="(min-width: 1024px) 1152px, 185vw" />
   </head>
 
   <body>

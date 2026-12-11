@@ -28,8 +28,10 @@ function replaceOnce(html, search, replacement) {
   return html.replace(search, () => replacement);
 }
 
+const absoluteUrl = (p) => `${SITE_URL}${p}`;
+
 for (const page of pages) {
-  const url = page.path === "/" ? `${SITE_URL}/` : `${SITE_URL}${page.path}`;
+  const url = absoluteUrl(page.path);
   let html = template;
 
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeText(page.title)}</title>`);
@@ -37,6 +39,7 @@ for (const page of pages) {
   html = setMeta(html, "property", "og:title", page.title);
   html = setMeta(html, "property", "og:description", page.description);
   html = setMeta(html, "property", "og:url", url);
+  html = setMeta(html, "property", "og:type", page.ogType ?? "website");
   html = setMeta(html, "name", "twitter:title", page.title);
   html = setMeta(html, "name", "twitter:description", page.description);
 
@@ -49,10 +52,16 @@ for (const page of pages) {
         `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`
     ),
   ].join("\n    ");
+  if (page.path !== "/") {
+    // The hero image preload only helps the homepage.
+    html = html.replace(/\s*<!-- Hero image[^]*?\/>\n/, "\n");
+  }
   html = replaceOnce(html, "</head>", `    ${head}\n  </head>`);
   html = replaceOnce(html, `<div id="root"></div>`, `<div id="root">${render(page.path)}</div>`);
 
-  fs.writeFileSync(path.join(dist, page.file), html);
+  const out = path.join(dist, page.file);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, html);
   console.log(`prerendered ${page.path} -> dist/${page.file}`);
 }
 
@@ -60,7 +69,10 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages
   .filter((p) => p.indexable)
-  .map((p) => `  <url><loc>${SITE_URL}${p.path === "/" ? "/" : p.path}</loc></url>`)
+  .map(
+    (p) =>
+      `  <url><loc>${absoluteUrl(p.path)}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ""}</url>`
+  )
   .join("\n")}
 </urlset>
 `;

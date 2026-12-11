@@ -21,8 +21,12 @@ const Features = () => {
             <div className="flex flex-col-reverse md:flex-row gap-4 md:gap-6">
               <div className="w-full md:w-1/2 flex items-end justify-center">
                 <img
-                  src="/images/device1.png"
-                  alt="Customizable Dashboard"
+                  src="/images/device1.webp"
+                  width={900}
+                  height={828}
+                  loading="lazy"
+                  decoding="async"
+                  alt="Customizable budget dashboard with widgets in Bento"
                   className="w-full max-w-sm mx-auto"
                 />
               </div>
@@ -44,8 +48,12 @@ const Features = () => {
             <div className="flex flex-col-reverse md:flex-row-reverse gap-4 md:gap-6">
               <div className="w-full md:w-1/2 flex items-center justify-center">
                 <img
-                  src="/images/widgetspread.png"
-                  alt="Budget Tracking"
+                  src="/images/widgetspread.webp"
+                  width={894}
+                  height={535}
+                  loading="lazy"
+                  decoding="async"
+                  alt="Category budget widgets and a recurring bills calendar in Bento"
                   className="w-full max-w-md mx-auto"
                 />
               </div>
@@ -65,8 +73,12 @@ const Features = () => {
             <div className="flex flex-col-reverse md:flex-row gap-4 md:gap-6">
               <div className="w-full md:w-1/2 flex items-end justify-center">
                 <img
-                  src="/images/device2.png"
-                  alt="AI Assistant"
+                  src="/images/device2.webp"
+                  width={873}
+                  height={724}
+                  loading="lazy"
+                  decoding="async"
+                  alt="Asking Benii, the AI assistant in Bento, to tag March transactions as a Mexico trip"
                   className="w-full max-w-md mx-auto"
                 />
               </div>
@@ -86,8 +98,12 @@ const Features = () => {
             <div className="flex flex-col-reverse md:flex-row-reverse gap-4 md:gap-6">
               <div className="w-full md:w-1/2 flex items-end justify-center">
                 <img
-                  src="/images/device3.png"
-                  alt="All Accounts View"
+                  src="/images/device3.webp"
+                  width={900}
+                  height={832}
+                  loading="lazy"
+                  decoding="async"
+                  alt="Transactions list and all accounts view with balances in Bento"
                   className="w-full max-w-md mx-auto"
                 />
               </div>
@@ -108,7 +124,8 @@ const Features = () => {
               <div className="w-full md:w-1/2 flex justify-center items-center">
                 <img
                   src="/images/banklvlsecurity.svg"
-                  alt="Bank Level Security"
+                  loading="lazy"
+                  alt="Bank-level security: read-only access and encryption"
                   className="w-full max-w-sm"
                 />
               </div>

@@ -8,7 +8,9 @@ const Hero = () => {
         <div className="flex items-center justify-center mb-8">
           <img
             src="/images/bentologo.svg"
-            alt="Bento Logo"
+            alt="Bento"
+            width={195}
+            height={48}
             className="h-10 md:h-12 w-auto"
           />
         </div>
@@ -33,7 +35,9 @@ const Hero = () => {
           >
             <img
               src="/images/apple.svg"
-              alt="Download on the App Store"
+              alt="Download Bento on the App Store"
+              width={214}
+              height={71}
               className="h-14 md:h-16 w-auto"
             />
           </a>
@@ -42,8 +46,13 @@ const Hero = () => {
         {/* Hero Phone Image */}
         <div className="flex justify-center -mx-6 md:mx-0">
           <img
-            src="/images/handphone.png"
-            alt="Bento App Dashboard"
+            src="/images/handphone-1600.webp"
+            srcSet="/images/handphone-900.webp 900w, /images/handphone-1600.webp 1600w"
+            sizes="(min-width: 1024px) 1152px, 185vw"
+            width={1600}
+            height={1193}
+            {...{ fetchpriority: "high" }}
+            alt="Bento personal finance app showing a customizable budget dashboard on iPhone"
             className="w-[185%] max-w-[1000px] md:max-w-5xl lg:max-w-6xl object-contain"
           />
         </div>
