@@ -2,14 +2,14 @@
 title: How to track your money without linking a bank
 description: Use manual accounts in Bento to budget without sharing your bank login. Add cash, debit and credit accounts, then log spending by voice, statement import, manual entry or Benii.
 published: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-25
 category: Guides
 related: import-a-bank-statement, log-expenses-with-your-voice, connect-bank-account-plaid
 ---
 
 Not everyone wants to hand a budgeting app their bank login. Maybe your bank isn't supported, maybe you mostly use cash, or maybe you just prefer to stay in control. Bento works fully without a bank connection: you create **manual accounts**, and bring transactions in yourself in whichever way is quickest for you.
 
-Everything else in Bento, including dashboards, tags, budgets and Benii, works the same on manual accounts.
+Everything else in Bento, including dashboards, tags, budgets and Benii, works the same on manual accounts. Still deciding on an app? See [budget apps that work without linking a bank](/guides/budget-apps-without-linking-a-bank).
 
 ## Step 1: Choose manual tracking
 

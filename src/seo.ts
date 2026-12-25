@@ -107,9 +107,9 @@ export const pages: PageMeta[] = [
   {
     path: "/",
     file: "index.html",
-    title: "Bento - Personal Finance & AI Assistant",
+    title: "Bento App: Budget & Money Tracker for iPhone",
     description:
-      "Bento is a personal finance app for iOS. Create personalized dashboards, track spending across accounts, and get insights that help you save money.",
+      "Bento is a budget app for iPhone. Track spending with or without linking a bank, build your own dashboard, and ask Benii, the AI assistant, about your money.",
     indexable: true,
     jsonLd: homeJsonLd,
   },
