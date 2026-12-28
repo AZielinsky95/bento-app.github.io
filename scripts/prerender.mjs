@@ -9,7 +9,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 const ssrEntry = path.join(root, "dist-ssr", "entry-server.js");
 
-const { render, pages, SITE_URL } = await import(pathToFileURL(ssrEntry).href);
+const { render, appStoreCampaignUrl, pages, SITE_URL } = await import(pathToFileURL(ssrEntry).href);
 const template = fs.readFileSync(path.join(dist, "index.html"), "utf8");
 
 const escapeAttr = (s) =>
@@ -78,3 +78,46 @@ ${pages
 `;
 fs.writeFileSync(path.join(dist, "sitemap.xml"), sitemap);
 console.log("wrote dist/sitemap.xml");
+
+// Static share links stay out of the sitemap. Only these fixed destinations
+// are allowed, so incoming query strings cannot override the campaign.
+const campaignCodes = ["a1", "a2"];
+const shareChannels = {
+  "": "dm",
+  reddit: "reddit",
+  rd: "reddit",
+  ig: "instagram",
+  tiktok: "tiktok",
+  tt: "tiktok",
+  fb: "facebook",
+  x: "x",
+  yt: "youtube",
+};
+
+for (const code of campaignCodes) {
+  for (const [slug, channel] of Object.entries(shareChannels)) {
+    writeShareLink(path.join(dist, code, slug), `${code}-${channel}`);
+  }
+}
+
+function writeShareLink(directory, campaign) {
+  const target = escapeAttr(appStoreCampaignUrl(campaign));
+  fs.mkdirSync(directory, { recursive: true });
+  fs.writeFileSync(path.join(directory, "index.html"), `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Get Bento on the App Store</title>
+  <meta property="og:title" content="Bento • Budget &amp; Money Tracker">
+  <meta property="og:description" content="Track your spending and manage your budget on iPhone.">
+  <meta property="og:image" content="${SITE_URL}/images/xpreview.jpg">
+  <meta http-equiv="refresh" content="0;url=${target}">
+</head>
+<body>
+  <a href="${target}">Get Bento on the App Store</a>
+</body>
+</html>
+`);
+}
