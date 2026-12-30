@@ -8,7 +8,7 @@ const Privacy = () => {
         <article className="prose prose-sm prose-gray max-w-none prose-headings:text-gray-900 prose-headings:mt-3 prose-headings:mb-1 prose-h2:mt-5 prose-h3:mt-3 prose-p:text-gray-700 prose-p:my-1 prose-li:text-gray-700 prose-li:my-0 prose-ul:my-1 prose-strong:text-gray-900 prose-a:text-blue-600 prose-a:no-underline hover:prose-a:underline prose-table:text-sm prose-th:text-left prose-th:font-semibold prose-th:text-gray-900 prose-td:text-gray-700">
           <h1 className="text-3xl font-bold mb-1">Privacy Policy</h1>
           <p className="text-gray-500 text-sm mb-6">
-            <strong>Effective Date:</strong> October 8, 2026 &nbsp;|&nbsp; <strong>Last Updated:</strong> October 8, 2026
+            <strong>Effective Date:</strong> December 29, 2026 &nbsp;|&nbsp; <strong>Last Updated:</strong> December 29, 2026
           </p>
 
           <p>
@@ -93,7 +93,7 @@ const Privacy = () => {
             <li>account identifiers;</li>
             <li>authentication-related information;</li>
             <li>subscription status;</li>
-            <li>preferences and settings.</li>
+            <li>preferences and settings, including your answers about what brings you to Bento.</li>
           </ul>
           <p>
             Bento currently supports authentication methods such as <strong>Sign in with Apple</strong> and <strong>email with one-time password (OTP)</strong> through third-party authentication providers.
@@ -108,6 +108,9 @@ const Privacy = () => {
             <li>merchant names;</li>
             <li>category and tag information;</li>
             <li>budget information;</li>
+            <li>savings goals, including their names, target amounts and dates, your check-in answers, the amounts you record, and, if you link an account to a goal, daily balances of that account;</li>
+            <li>trips you set up, including their destinations, dates, spending limits, and related transactions;</li>
+            <li>spending insights, reports, and challenges that Bento prepares from your transactions, and how you respond to them;</li>
             <li>recurring transaction or recurring spending details;</li>
             <li>institution names, linked account connection status, sync metadata, and connection error information;</li>
             <li>related connection metadata.</li>
@@ -124,6 +127,7 @@ const Privacy = () => {
             <li>your prompts and questions;</li>
             <li>conversation history;</li>
             <li>assistant responses;</li>
+            <li>notes that Benii saves about you ("<strong>memories</strong>"), described in Section 8;</li>
             <li>tool results used to answer your questions, which may include limited financial data such as transactions, balances, merchant names, categories, tags, budget information, and internal identifiers;</li>
             <li>system prompts, moderation results, and related technical metadata.</li>
           </ul>
@@ -261,7 +265,9 @@ const Privacy = () => {
             <li>create and manage your account;</li>
             <li>authenticate users;</li>
             <li>connect and maintain linked financial accounts;</li>
-            <li>display transactions, balances, budgets, and related financial information;</li>
+            <li>display transactions, balances, budgets, goals, trips, and related financial information;</li>
+            <li>personalize your setup, dashboards, and suggestions based on your answers, goals, and spending;</li>
+            <li>calculate spending insights, weekly and monthly reports, and challenges;</li>
             <li>provide subscriptions and account-related functionality.</li>
           </ul>
 
@@ -271,6 +277,7 @@ const Privacy = () => {
             <li>extract transactions from imported statements, check statement totals, and organize transaction descriptions and categories;</li>
             <li>generate summaries, explanations, and insights based on user data;</li>
             <li>retrieve and use limited financial data needed to answer a question;</li>
+            <li>remember lasting facts and preferences you share with Benii;</li>
             <li>monitor, improve, debug, and support our AI functionality.</li>
           </ul>
 
@@ -287,6 +294,7 @@ const Privacy = () => {
           <ul>
             <li>respond to support inquiries;</li>
             <li>provide service and administrative communications;</li>
+            <li>send notifications you have allowed, such as reports, goal check-ins, and spending alerts, which may show amounts, categories, or merchant names on your lock screen;</li>
             <li>provide notices relating to your account, subscriptions, privacy, security, and changes to our Services.</li>
           </ul>
 
@@ -308,15 +316,26 @@ const Privacy = () => {
             <li>the raw user prompt;</li>
             <li>conversation history;</li>
             <li>a system prompt;</li>
+            <li>your reason for using Bento, your active goals, and your current or upcoming trips;</li>
+            <li>Benii's memories about you, and headlines of recent insights you acted on or dismissed;</li>
             <li>limited tool results generated from Bento's database, which may include transactions, balances, merchant names, categories, tags, budgets, recurring spending information, internal identifiers, and related internal query information.</li>
           </ul>
-          <h3 id="statement-imports">B. PDF and CSV statement imports</h3>
+          <h3 id="benii-memory">B. Benii's memory</h3>
+          <p>Benii may save short notes about lasting things you tell it, such as when you get paid, your work pattern or household, your regular spending habits, and your money plans and preferences. Benii can do this <strong>without asking you first</strong>. When it does, it shows what it saved below its answer, with an option to undo. You can also ask Benii to remember something.</p>
+          <p>Saved memories are stored in our database and may be sent to OpenAI with your later Benii conversations. Before Benii saves something on its own, we also send the sentence you wrote and the proposed note to OpenAI to check whether it should be kept. If you ask Benii to leave a spending category alone, Bento also uses that preference outside of chat, for example in insights, reports, challenges, and notifications.</p>
+          <p>Benii is designed not to save passwords, account numbers, balances, health information, or other sensitive details, or facts about other people. These checks are automated and may not catch everything, so please avoid sharing information with Benii that you do not want processed.</p>
+          <p>You can see and delete Benii's memories, or pause memory, in the app at any time. While memory is paused, Benii does not save new memories or use existing ones. Deleting a memory does not delete the original chat message, which is kept as described in Section 12.</p>
+
+          <h3 id="statement-imports">C. PDF and CSV statement imports</h3>
           <p>Import processing takes place on Bento's servers, not solely on your device. The complete PDF or CSV file is uploaded to our server infrastructure, hosted by Fly.io.</p>
           <p>For PDFs, Bento extracts text from statement pages and sends that text to OpenAI to identify transactions, organize categories, and check statement balances and totals. OpenAI receives extracted text rather than the original PDF attachment. Text sent to OpenAI may include names, addresses, account or card numbers, transaction details, and balances appearing on those pages; it is not guaranteed to be anonymized or redacted.</p>
           <p>For CSVs, Bento reads the file on its servers and sends selected transaction descriptions, whether money is coming in or going out, and category options to OpenAI for merchant identification and categorization. We do not send the complete CSV file to OpenAI for this step or include amounts and dates as separate fields in that request. Descriptions themselves may contain personal information or other financial details.</p>
           <p>Extracted draft transactions are stored in our database hosted by Supabase so you can review them. Upload and AI processing occur before that review; reviewing transactions is not a preview of information that has stayed on your device. Transactions are added to your ledger after you confirm them. You can choose not to use file import; creating a manual account does not itself keep uploaded statements on-device.</p>
 
-          <h3>C. AI provider data handling</h3>
+          <h3>D. Insights, reports, and challenges</h3>
+          <p>Bento's spending insights, weekly and monthly reports, goal calculations, and challenges are calculated using fixed rules, not by an AI provider.</p>
+
+          <h3>E. AI provider data handling</h3>
           <p>Our AI provider may cache certain technical data for performance purposes.</p>
           <p>
             We apply controls designed to limit the amount of information used for AI responses and to reduce the risk of misuse, including limiting tool results, restricting the scope of AI-driven database access, and screening user input.
@@ -440,6 +459,8 @@ const Privacy = () => {
           <ul>
             <li><strong>Account and profile data:</strong> until account deletion</li>
             <li><strong>Financial data (including transactions, accounts, balances):</strong> until account deletion</li>
+            <li><strong>Goals, trips, insights, challenges, and your setup answers:</strong> until account deletion</li>
+            <li><strong>Benii's memories:</strong> until you delete them or your account; some expire sooner, such as after about 90 days for short-term plans or about a year for facts about your situation. If you undo a memory that Benii saved on its own, we keep its text for about 30 days so that it is not saved again</li>
             <li><strong>Original uploaded statements:</strong> handled temporarily for import processing rather than retained as file attachments to your saved transactions</li>
             <li><strong>Extracted import drafts and job results:</strong> stored before you confirm transactions; import jobs have an approximately two-hour expiry, after which expired records are removed by scheduled cleanup. Expiry is not a guarantee of physical deletion at exactly two hours; backups may persist under the periods below</li>
             <li><strong>Statement information sent to OpenAI:</strong> subject to the provider retention practices described in Section 8, separately from Bento's import-job cleanup</li>
@@ -562,9 +583,9 @@ const Privacy = () => {
           <p>In the preceding 12 months, we have collected the following categories of personal information as defined by the CCPA:</p>
           <ul>
             <li><strong>Identifiers</strong> — email address, account identifiers, device identifiers</li>
-            <li><strong>Financial information</strong> — account names, balances, transaction history, merchant names, budget information</li>
+            <li><strong>Financial information</strong> — account names, balances, transaction history, merchant names, budget information, savings goals, and trips</li>
             <li><strong>Internet or electronic network activity</strong> — app usage data, analytics events, crash reports, log data</li>
-            <li><strong>Inferences</strong> — spending patterns, category breakdowns, and insights generated by Benii</li>
+            <li><strong>Inferences</strong> — spending patterns, category breakdowns, insights, and Benii's memories about your habits and preferences</li>
           </ul>
 
           <h3>Sensitive Personal Information</h3>
