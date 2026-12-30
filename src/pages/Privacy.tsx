@@ -364,6 +364,7 @@ const Privacy = () => {
             <li>hosting and infrastructure;</li>
             <li>AI processing;</li>
             <li>product analytics;</li>
+            <li>advertising measurement and attribution;</li>
             <li>error tracking and monitoring;</li>
             <li>subscription processing through Apple.</li>
           </ul>
@@ -376,6 +377,7 @@ const Privacy = () => {
             <li><strong>Sentry</strong> — error tracking and crash reporting (server-side and client-side)</li>
             <li><strong>Fly.io</strong> — application hosting and infrastructure, including uploaded statement processing</li>
             <li><strong>Apple App Store</strong> — in-app purchases and subscriptions</li>
+            <li><strong>Meta, TikTok, and Singular</strong> — measuring installs, trials, and subscriptions that come from our ads and creator links, as described in Section 10</li>
           </ul>
           <p>
             We seek to ensure that service providers that process personal information on our behalf are subject to terms that restrict how they may use, retain, and disclose that information. These restrictions are intended to include, as applicable:
@@ -427,8 +429,9 @@ const Privacy = () => {
             <li>Bento uses server-side and client-side error monitoring and crash reporting;</li>
             <li>Bento does <strong>not</strong> currently use cookie-based web analytics for a public web product experience;</li>
             <li>Bento does <strong>not</strong> currently use session replay tools;</li>
-            <li>the iOS client does <strong>not</strong> currently include third-party attribution or advertising tracking SDKs.</li>
+            <li>the iOS client includes software from <strong>Meta</strong>, <strong>TikTok</strong>, and <strong>Singular</strong> that measures whether our ads and creator links lead people to install Bento, start a trial, or subscribe.</li>
           </ul>
+          <p>These providers may receive device and app information, IP address, app or device identifiers, app installs and opens, and trial and subscription events, including the product, price, currency, and a transaction identifier. We do <strong>not</strong> send them your bank transactions, account balances, budgets, goals, or Benii conversations. Bento does not currently request permission to access Apple's advertising identifier (IDFA).</p>
           <p>
             We may use additional analytics, advertising measurement, and tracking technologies in the future. If we enable such technologies, we will update this Privacy Policy to describe those practices and, where required, provide applicable choices or disclosures.
           </p>
